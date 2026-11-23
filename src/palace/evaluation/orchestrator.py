@@ -546,16 +546,15 @@ class Evaluation:
             judge_url = (judge_config.url if judge_config else None) or get_judge_url()
             validate_judge_config(judge_model, judge_url)
 
-        # Agentic tasklists: verify.py may request a judge (declared via
-        # "verify_judge": true in info.json or by its signature accepting a
-        # `judge` keyword). Same fail-fast contract as above. The signature
-        # check is authoritative — verify.py is already imported at load
-        # time — the flag covers tasklists whose verify.py is optional or
-        # loaded later.
+        # Agentic tasklists: verify.py may request a judge by accepting a
+        # `judge` keyword (or **kwargs) in its signature. The signature is the
+        # single contract — verify.py is imported at load time, so detection
+        # is static and cannot be missed at run time. Same fail-fast contract
+        # as above: judge-declaring tasklists fail before dispatch when the
+        # judge model is unconfigured. The shared environment/verify.py is
+        # checked even when no task references it.
         if tasklist_info["task_type"] == "Agentic":
-            declared = bool(tasklist_info.get("verify_judge", False))
-            signature_wants = any(AgenticTask._verify_fn_wants_judge(fn) for fn in loaded_verify_fns)
-            if declared or signature_wants:
+            if any(AgenticTask._verify_fn_wants_judge(fn) for fn in loaded_verify_fns):
                 from palace.judge import validate_judge_config
 
                 judge_config = self.judge_config

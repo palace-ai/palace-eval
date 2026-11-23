@@ -27,7 +27,6 @@ Every PALACE tasklist requires an `info.json` file that defines metadata and eva
 | `output_modalities` | array | `["text"]` | Expected output data types: `"text"`, `"image"`, `"video"`, `"audio"`. Defaults to `["text"]`. |
 | `objective_template` | string | `"{{objective}}"` | Template for wrapping task objectives. Uses `{{placeholder}}` syntax. |
 | `tasks_path` | string | `"tasks.json"` | Glob pattern (relative to the tasklist root) for locating task files, e.g. `tasks/*.json`. Allows splitting tasks across multiple JSON files; files are processed in sorted order. |
-| `verify_judge` | boolean | `false` | Agentic tasklists only: declare that `verify.py` uses an LLM judge. Enables the judge preflight check (fails before dispatch when `JUDGE_MODEL`/`judge_url` is not configured). Judge usage is also auto-detected from a `judge` parameter or `**kwargs` in the verify signature; this flag is only needed when verify.py is not discoverable at load time. |
 
 ## Minimal Example
 

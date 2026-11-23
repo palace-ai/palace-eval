@@ -265,3 +265,33 @@ class Judge:
                 print(f"[bold yellow]{e}. Retrying ({attempt}/{max_attempts})...")
 
         raise ValueError(f"[bold red]Max attempts ({max_attempts}) exceeded. Could not parse judge output.")
+
+
+class VerifyJudge:
+    """Tasklist-facing handle for judge usage inside a verify.py.
+
+    Injected into agentic verify() as the ``judge`` keyword. Exposes exactly
+    one capability — ``judge()`` — so benchmark authors get a stable, minimal
+    contract while the underlying wiring (Judge, model construction, retry
+    policy) stays a palace-internal implementation detail.
+    """
+
+    def __init__(self, judge: Judge) -> None:
+        if not isinstance(judge, Judge):
+            raise TypeError(f"VerifyJudge wraps a Judge, got {type(judge).__name__}")
+        self._judge = judge
+
+    async def judge(self, prompt: str, output_keywords: list[str] | dict[str, Any] | None = None) -> tuple[dict, dict]:
+        """Send prompt to the judge LLM and extract a structured response.
+
+        Args:
+            prompt: The user prompt to evaluate.
+            output_keywords: Optional per-call tag structure to parse (same
+                format as the Judge constructor's output_keywords).
+
+        Returns:
+            (parsed_result, stats) — stats carries input/output tokens and
+            compute seconds; include it as metrics["judge"] in the verify
+            result for token accounting.
+        """
+        return await self._judge.judge(prompt, output_keywords=output_keywords)

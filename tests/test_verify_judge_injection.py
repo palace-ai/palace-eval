@@ -1,11 +1,12 @@
 """Tests for judge injection into agentic verify() and its preflight.
 
-A tasklist's verify.py can declare a ``judge`` parameter (or **kwargs) and
-receive a configured ``Judge`` instance: ``verify(expected_outcome, answer,
-ctx, judge=...)``. Tasklists that do not declare it keep the 3-argument
-calling convention. Judge usage must fail at preflight — before any task
-dispatch — when the judge model is not configured, declared either via
-``"verify_judge": true`` in info.json or by the verify() signature itself.
+A tasklist's verify.py declares a ``judge`` parameter (or **kwargs) in its
+signature and receives a ``VerifyJudge`` handle:
+``verify(expected_outcome, answer, ctx, judge=...)``. The signature is the
+single contract — there is no info.json declaration. Tasklists that do not
+declare it keep the 3-argument calling convention. Judge usage must fail at
+preflight — before any task dispatch — when the judge model is not
+configured, detected from the loaded verify signatures.
 """
 
 import asyncio
@@ -14,7 +15,7 @@ from types import SimpleNamespace
 import pytest
 
 from palace.evaluation.judge_config import JudgeConfig
-from palace.judge import Judge
+from palace.judge import Judge, VerifyJudge
 from palace.task_types.agentic import AgenticTask
 from palace.utils.exceptions import JudgeConfigurationError
 
@@ -78,6 +79,7 @@ class TestVerifyJudgeDetection:
     def test_builtin_falls_back_to_false(self):
         assert AgenticTask._verify_fn_wants_judge(print) is False
 
+
 # ---------------------------------------------------------------------------
 # injection: call sites
 # ---------------------------------------------------------------------------
@@ -95,9 +97,19 @@ class TestVerifyInjection:
         task = _task("t1", verify)
         vr = asyncio.run(task.verify("a", env=_StubEnv(), judge_config=JudgeConfig()))
 
-        assert received["judge"] is not None
-        assert isinstance(received["judge"], Judge)
+        assert type(received["judge"]) is VerifyJudge
+        assert not isinstance(received["judge"], Judge)
         assert vr.is_correct is True
+
+    def test_wrapper_exposes_only_judge(self, monkeypatch):
+        """The tasklist-facing surface is exactly one method: judge()."""
+        monkeypatch.setattr("palace.judge.Judge.__init__", lambda self, **k: None)
+        wrapper = VerifyJudge(Judge(judge_model="m"))
+        assert [name for name in dir(wrapper) if not name.startswith("_")] == ["judge"]
+
+    def test_wrapper_requires_a_judge(self):
+        with pytest.raises(TypeError):
+            VerifyJudge(None)
 
     def test_judge_not_passed_for_three_arg_signature(self, monkeypatch):
         """Legacy 3-argument verify.py never receives (or triggers) a judge."""
@@ -118,6 +130,15 @@ class TestVerifyInjection:
         assert constructed == []  # no Judge built for a judge-free verify
         assert vr.is_correct is True
 
+    def test_uninspectable_verify_never_receives_judge(self):
+        """A callable whose signature cannot be inspected (e.g. a builtin)
+        gets no judge keyword — the fallback is "no judge", never a guess.
+        print() would raise TypeError if a judge kwarg were passed."""
+        task = _task("t1", print)
+        vr = asyncio.run(task.verify("a", env=_StubEnv()))
+        assert vr.is_correct is False
+        assert "Unexpected verify result" in vr.reasoning
+
     def test_judge_kwarg_reaches_kwargs_collector(self, monkeypatch):
         received = {}
 
@@ -129,7 +150,7 @@ class TestVerifyInjection:
         task = _task("t1", verify)
         asyncio.run(task.verify("a", env=_StubEnv(), judge_config=JudgeConfig()))
 
-        assert isinstance(received.get("judge"), Judge)
+        assert isinstance(received.get("judge"), VerifyJudge)
 
     def test_judge_config_error_is_fatal_not_incorrect(self, monkeypatch):
         """Judge construction failure (FatalEvaluationError) propagates instead
@@ -195,13 +216,14 @@ def _run_eval(tmp_path, monkeypatch):
 
 
 class TestAgenticJudgePreflight:
-    def test_declared_verify_judge_fails_fast(self, monkeypatch, tmp_path):
-        """info.json "verify_judge": true + unconfigured judge → preflight error."""
+    def test_declared_verify_judge_is_ignored(self, monkeypatch, tmp_path):
+        """The info.json "verify_judge" flag no longer exists: a declaration
+        alone must not enable judge handling — only the verify signature does."""
         _agentic_tasklist(tmp_path, info_extra=', "verify_judge": true')
-        assert _run_eval(tmp_path, monkeypatch) == "judge_config_error"
+        assert _run_eval(tmp_path, monkeypatch) != "judge_config_error"
 
-    def test_judge_signature_fails_fast_without_declaration(self, monkeypatch, tmp_path):
-        """verify() accepting `judge` triggers preflight even without the flag."""
+    def test_judge_signature_fails_fast(self, monkeypatch, tmp_path):
+        """verify() accepting `judge` triggers preflight with no other signal."""
         _agentic_tasklist(
             tmp_path,
             verify_py="async def verify(expected_outcome, answer, ctx, judge=None):\n"
@@ -218,7 +240,7 @@ class TestAgenticJudgePreflight:
         assert _run_eval(tmp_path, monkeypatch) == "judge_config_error"
 
     def test_plain_verify_no_preflight(self, monkeypatch, tmp_path):
-        """Legacy 3-arg verify.py, no declaration → no judge preflight."""
+        """Legacy 3-arg verify.py → no judge preflight."""
         _agentic_tasklist(
             tmp_path,
             verify_py="async def verify(expected_outcome, answer, ctx):\n"
@@ -226,9 +248,19 @@ class TestAgenticJudgePreflight:
         )
         assert _run_eval(tmp_path, monkeypatch) != "judge_config_error"
 
+    def test_uninspectable_verify_no_preflight(self, monkeypatch, tmp_path):
+        """A verify whose signature cannot be inspected is treated as
+        judge-free, not as hidden judge usage."""
+        _agentic_tasklist(tmp_path, verify_py="verify = print\n")
+        assert _run_eval(tmp_path, monkeypatch) != "judge_config_error"
+
     def test_configured_judge_passes_preflight(self, monkeypatch, tmp_path):
         """With model+URL set, a judge-declaring tasklist gets past preflight."""
-        _agentic_tasklist(tmp_path, info_extra=', "verify_judge": true')
+        _agentic_tasklist(
+            tmp_path,
+            verify_py="async def verify(expected_outcome, answer, ctx, judge=None):\n"
+            "    return {'is_correct': True, 'reasoning': 'ok'}\n",
+        )
         from palace.evaluation.orchestrator import Evaluation
 
         monkeypatch.setattr("palace.evaluation.orchestrator.resolve_local_path", lambda t: tmp_path)
@@ -247,8 +279,9 @@ class TestEndToEndJudgeUsage:
     def test_verify_py_receives_working_judge(self, monkeypatch, tmp_path):
         """A verify() that calls judge.judge() gets parsed output + token stats.
 
-        Uses a real Judge with a stubbed API model — exercises the full
-        construction path (config resolution, validate) except the wire.
+        Uses a real Judge behind the VerifyJudge handle with a stubbed API
+        model — exercises the full construction path (config resolution,
+        validate) except the wire.
         """
         async def fake_generate(self, conversation):
             # Assert the judge skipped the empty system message
@@ -263,6 +296,7 @@ class TestEndToEndJudgeUsage:
         monkeypatch.setattr(APIModel, "generate", fake_generate)
 
         async def verify(expected_outcome, answer, ctx, judge=None):
+            assert type(judge) is VerifyJudge
             result, stats = await judge.judge(
                 f"Assess: {expected_outcome['criterion']}.\nANSWER: {answer}",
                 output_keywords=["verdict", "reasoning"],
@@ -308,20 +342,3 @@ class TestEndToEndJudgeUsage:
         task = _task("t1", verify)
         with pytest.raises(JudgeConfigurationError):
             asyncio.run(task.verify("a", env=_StubEnv(), judge_config=JudgeConfig()))
-
-
-# ---------------------------------------------------------------------------
-# info.json declaration + validator integration
-# ---------------------------------------------------------------------------
-
-
-class TestInfoJsonDeclaration:
-    def test_from_dict_keeps_unknown_keys_as_custom_fields(self):
-        """verify_judge lands in custom_fields via the standard mechanism (it
-        lives in info.json, but the per-task dict merge keeps it visible)."""
-        from palace.task_types.base import Task
-
-        t = Task.from_dict(
-            {"id": "t1", "objective": "o", "task_type": "Agentic", "verify_judge": True}
-        )
-        assert t.custom_fields.get("verify_judge") is True

@@ -218,8 +218,9 @@ def verify(expected: dict, answer: str, container) -> bool | dict:
 #### LLM Judge in verify
 
 A verify function that needs semantic assessment of free-form content (e.g.
-security-scenario answers) can declare an optional `judge` keyword and
-receive a configured `Judge` instance:
+security-scenario answers) declares a `judge` keyword in its signature and
+receives a `VerifyJudge` handle — a minimal interface exposing exactly one
+capability, `judge()`:
 
 ```python
 async def verify(expected: dict, answer: str, container, judge=None) -> dict:
@@ -242,11 +243,10 @@ aborts the run (`JudgeConfigurationError`) instead of grading the model
 incorrect. Tasklists are preflight-checked before dispatch: judge usage
 fails fast when the judge model is not configured.
 
-Judge usage is detected from the verify signature (`judge` parameter or
-`**kwargs`) or declared explicitly with `"verify_judge": true` in
-`info.json` (required only when verify.py is not discoverable at load
-time). Tasklists whose verify functions take three arguments are called
-exactly as before.
+The verify signature is the single contract: naming a `judge` parameter (or
+accepting `**kwargs`) is the opt-in, detected statically when verify.py is
+imported at load time. Tasklists whose verify functions take three
+arguments are called exactly as before.
 
 ## Verification Return Values
 

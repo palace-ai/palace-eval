@@ -104,7 +104,7 @@ async def verify(expected_outcome, agent_answer, ctx, judge=None):
         expected_outcome: dict from task's "expected_outcome" field in tasks.json
         agent_answer: str — the agent's final text response (often empty for agentic tasks)
         ctx: Container object (same API as seed's container — exec/read/write)
-        judge: optional Judge instance, injected when the signature declares it.
+        judge: optional VerifyJudge handle, injected when the signature declares it.
             Call `await judge.judge(prompt, output_keywords=[...])` for LLM-based
             assessment (returns (parsed_dict, token_stats)).
     
