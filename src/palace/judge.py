@@ -206,11 +206,15 @@ class Judge:
             result[keyword] = self._parse_tag(content, keyword)
         return result
 
-    async def judge(self, prompt: str) -> tuple[dict, dict]:
+    async def judge(self, prompt: str, output_keywords: list[str] | dict[str, Any] | None = None) -> tuple[dict, dict]:
         """Send prompt to judge LLM and extract structured response.
 
         Args:
             prompt: The user prompt to evaluate.
+            output_keywords: Optional per-call override of the tag structure
+                this call should parse (same format as the constructor's
+                output_keywords). Lets one shared judge instance serve
+                callers with different response schemas — e.g. verify.py.
 
         Returns:
             (parsed_result, total_stats) where:
@@ -222,8 +226,9 @@ class Judge:
         Raises:
             ValueError: If parsing fails after max retries (5 attempts).
         """
+        keywords = self.output_keywords if output_keywords is None else output_keywords
         conversation = []
-        if self.judge_prompt is not None:
+        if self.judge_prompt:  # None or "" — an empty system message upsets some endpoints
             conversation.append({"role": "system", "content": self.judge_prompt})
         conversation.append({"role": "user", "content": prompt})
 
@@ -245,10 +250,10 @@ class Judge:
             total_compute_seconds += stats.get("compute_seconds", 0.0)
 
             try:
-                if isinstance(self.output_keywords, list):
-                    parsed = self._parse_flat(judge_output, self.output_keywords)
+                if isinstance(keywords, list):
+                    parsed = self._parse_flat(judge_output, keywords)
                 else:
-                    parsed = self._parse_recursive(judge_output, self.output_keywords)
+                    parsed = self._parse_recursive(judge_output, keywords)
 
                 total_stats = {
                     "input_tokens": total_input_tokens if has_token_data else None,
