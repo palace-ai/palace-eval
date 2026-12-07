@@ -307,7 +307,7 @@ When `is_skipped` is `true`, `skip_reason` contains one of these values:
 |-------|-------------|
 | `no_response` | The agent did not produce a response. This covers convergence failures and API timeouts after all retries. Note: an agent run that *completes* without emitting final text is not skipped — it is verified with an empty answer (see "Empty answers" below). |
 | `agent_error` | The agent raised an unexpected exception during execution. |
-| `unsupported_attachment` | The task has an attachment that is neither text nor a recognized image format. Produced by MCP agents; API agents instead run the task without the unsupported part. |
+| `unsupported_attachment` | Produced by MCP agents, which currently reject any task carrying attachments (image support pending MCP SDK). API agents instead run the task without the unsupported part. |
 | `missing_attachment` | The attachment file referenced by the task could not be found in the task files directories. Fails before the agent runs, for both API and MCP agents. |
 | `custom_verificator_error` | The task's custom verification function raised an exception. |
 | `task_error` | An infrastructure exception escaped a lifecycle stage outside the agent run itself (setup, seed, verification, or teardown). These stages retry transient failures first; the reason records the last error (e.g. `task_error: ReadTimeout`). |
