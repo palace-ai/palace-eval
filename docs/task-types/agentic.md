@@ -311,7 +311,9 @@ PALACE supports several agentic benchmarks:
 | SWE-bench | Real GitHub issue resolution in Python repositories |
 | CyBench | Capture-the-flag security challenges |
 
-These require downloading via conversion scripts (see `palace download` in the [CLI reference](../reference/cli.md)).
+These benchmarks are not currently distributable with palace-eval: they are not
+available through the public `palace download` recipe registry, and their conversion
+scripts are no longer bundled.
 
 ## Common Patterns
 

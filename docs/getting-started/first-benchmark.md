@@ -179,6 +179,7 @@ The output contains a `detailed_report` with each task's result (keyed by task I
         "skipped_count": 0,
         "error_count": 0,
         "unsupported_count": 0,
+        "accuracy": 1.0,
         "task_type": {},
         "agent": {},
         "operational": {
