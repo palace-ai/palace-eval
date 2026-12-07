@@ -278,8 +278,10 @@ Agentic evaluation tracks additional metrics:
 | Metric | Description |
 |--------|-------------|
 | `accuracy` | Fraction of tasks passed |
-| `avg_n_steps` | Average ReAct loop iterations per task |
-| `avg_n_toolcalls` | Average tool invocations per task |
+| `avg_steps` | Average ReAct loop iterations per task |
+| `avg_tool_calls` | Average tool invocations per task |
+
+These are aggregate metrics emitted by `AgenticTask.aggregate()`, so they appear under `metrics.task_type` in the result JSON (not under `metrics.agent`, which stays empty unless the agent reports `n_steps`/`n_toolcalls` execution stats).
 
 ## Running Agentic Evaluations
 
