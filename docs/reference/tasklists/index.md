@@ -2,7 +2,7 @@
 
 This section documents the official benchmark tasklists developed by the JRC AI team. These tasklists are designed to evaluate specific capabilities of large language models, from safety classification to complex research report generation.
 
-Most official tasklists are available on HuggingFace under the `jrc-ai` organization and can be downloaded using `palace download`. Some multimodal safety benchmarks (RTVLM, VLGuard, MM-SafetyBench) are not part of the automated download pipeline — see their individual pages for how they are distributed.
+Most official tasklists are available on HuggingFace under the `jrc-ai` organization and can be downloaded using `palace download`. Some multimodal safety benchmarks (RTVLM, VLGuard, MM-SafetyBench) come from conversion scripts that were removed from the repository; they are distributed through the JRC HuggingFace collection and can also be fetched with `palace download` — see their individual pages.
 
 ## Overview
 

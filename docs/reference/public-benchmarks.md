@@ -74,7 +74,7 @@ Long-context reasoning benchmark with 5 question types (qa1-qa5). Tests ability 
 
 #### LongBench v2
 
-Long-context multiple-choice benchmark with questions of varying difficulty and document lengths (4k–128k words).
+Long-context multiple-choice benchmark with questions of varying difficulty and context lengths from 8k to 2M words (majority under 128k), grouped into short/medium/long categories.
 
 - **Source**: [zai-org/LongBench-v2](https://huggingface.co/datasets/zai-org/LongBench-v2)
 - **Attachments**: Inline text contexts
