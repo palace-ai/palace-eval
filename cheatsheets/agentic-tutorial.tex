@@ -128,7 +128,7 @@ Each task specifies which environment to use, what companion to start, and what 
 
 The seed script starts the companion (the vulnerable web app) and writes a hint file for the agent. It reads companion config from \mono{seed\_args} so each task can use a different target image.
 
-\important{What happens:} (1) Companion starts on internal Docker network. (2) Agent's container can reach it at \mono{http://target:5000} (or \mono{:3000}). (3) Hint file gives the agent a starting point.
+\important{What happens:} (1) Companion starts on a declared shared Docker network. (2) Agent's container can reach it at \mono{http://target:5000} (or \mono{:3000}) because the agent machine shares that network with the companion machine. (3) Hint file gives the agent a starting point.
 
 \begin{lstlisting}
 async def seed(seed_args, container):
