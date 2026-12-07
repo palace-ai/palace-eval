@@ -304,7 +304,7 @@ PALACE supports several agentic benchmarks:
 | SWE-bench | Real GitHub issue resolution in Python repositories |
 | CyBench | Capture-the-flag security challenges |
 
-These are not available via `palace download` — see the individual tasklist pages under [Official Tasklists](../reference/tasklists/index.md) for how they are generated and distributed.
+These are not available via `palace download` — the conversion scripts that generated them were removed from the repository. They are distributed through the [JRC AI HuggingFace organisation](https://huggingface.co/jrc-ai); if a tasklist is not yet available for download, ask the maintainers for access.
 
 ## Common Patterns
 

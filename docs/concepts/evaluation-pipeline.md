@@ -232,7 +232,12 @@ This ensures compatibility with API payload limits while preserving image qualit
 
 ### Unsupported Attachments
 
-Tasks with unsupported attachment types (video, audio, PDFs, etc.) are automatically skipped with a warning. The evaluation continues with remaining tasks.
+What happens with unsupported attachment types depends on the agent type:
+
+- **API agents** run the task without the unsupported part.
+- **MCP agents** skip the task with `unsupported_attachment`.
+
+Missing attachment files fail with `missing_attachment` before the agent runs. The evaluation continues with remaining tasks.
 
 ### Model Requirements
 
@@ -321,7 +326,8 @@ Each skipped task records a machine-readable `skip_reason`:
 | Reason | Trigger |
 |--------|---------|
 | `agent_error` | Agent raised an exception (API error, timeout, etc.) |
-| `unsupported_attachment` | MCP agent received a task with an attachment type it can't process |
+| `unsupported_attachment` | MCP agents reject any task that carries attachments (image support pending MCP SDK); API agents instead run the task without the unsupported part |
+| `missing_attachment` | An attachment file referenced by the task could not be found in the task files directories — fails before the agent runs, for both API and MCP agents |
 | `task_error: Max attempts (5) exceeded…` | Judge could not parse its own output after multiple retries — the resulting `ValueError` escapes the agent run and is recorded as a task error |
 
 An agent run that **completes without emitting final text** (`answer` is `None`) is *not* an error: the run is verified with an empty answer. Answer-based task types handle this natively — Criteria Evaluation, QA, and Instruction Following short-circuit to incorrect without spending a judge call; Classification fails on the missing tags through its normal path. Environment-based (Agentic) task types verify the work performed in the execution environment (DB state, files, conversation log), so the task may still be correct. Such tasks carry `operational.final_answer: false` in their report entry for diagnostics.
