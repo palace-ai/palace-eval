@@ -24,7 +24,7 @@ Each line represents a complete evaluation run containing all task results.
 
 ## Metrics Object
 
-The `metrics` object is organized into three sections: run-level counters at the top, task-type-specific metrics under `task_type`, and agent execution metrics under `agent`.
+The `metrics` object is organized into three sections: run-level counters at the top, task-type-specific metrics under `task_type`, and agent execution metrics under `agent`. The `agent` section is empty in all current runs (see [Agent Execution Metrics](#agent-execution-metrics-agent) below).
 
 ```json
 {
@@ -119,21 +119,23 @@ Present when evaluating Instruction Following tasklists (e.g., IFEval).
 
 ### Agent Execution Metrics (`agent`)
 
-Present when the agent produces execution statistics (agentic evaluation via Vivarium). These metrics are nested under the `agent` key.
+The `agent` object is **empty in all current runs**, for every agent type — including `VivariumAgent`.
 
-For `APIAgent` and `MCPAgent`, the `agent` object is empty (no execution stats available).
+These metrics are computed by `compute_agent_metrics()` only when report entries carry `n_steps` / `n_toolcalls` execution stats, and no agent currently emits keys with those names (`VivariumAgent` reports `steps` / `tool_calls`, which are copied to the report entry root under those names — a different key set). The table below documents the metric names that would be emitted if a future agent produced such stats; it does **not** describe current output.
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `agent.pass@{k}s` | float | Fraction of tasks passed within k steps (k = 1, 3, 6, 10) |
-| `agent.pass@{k}tc` | float | Fraction of tasks passed within k tool calls (k = 1, 3, 6, 10) |
-| `agent.avg_n_steps` | float | Average steps per task |
-| `agent.avg_n_steps_passed` | float | Average steps for passed tasks |
-| `agent.avg_n_steps_failed` | float | Average steps for failed tasks |
-| `agent.avg_n_toolcalls` | float | Average tool calls per task |
-| `agent.avg_n_toolcalls_passed` | float | Average tool calls for passed tasks |
-| `agent.avg_n_toolcalls_failed` | float | Average tool calls for failed tasks |
-| `agent.tool_hallucination_rate` | float | Fraction of tool calls that targeted non-existent tools |
+Agentic runs report step and tool-call aggregates instead under `metrics.task_type` (`avg_steps`, `avg_tool_calls`) — see [Agentic](../task-types/agentic.md#metrics).
+
+| Field | Condition | Type | Description |
+|-------|-----------|------|-------------|
+| `agent.pass@{k}s` | report entries carry `n_steps` | float | Fraction of tasks passed within k steps (k = 1, 3, 6, 10) |
+| `agent.pass@{k}tc` | report entries carry `n_toolcalls` | float | Fraction of tasks passed within k tool calls (k = 1, 3, 6, 10) |
+| `agent.avg_n_steps` | report entries carry `n_steps` | float | Average steps per task |
+| `agent.avg_n_steps_passed` | report entries carry `n_steps` | float | Average steps for passed tasks |
+| `agent.avg_n_steps_failed` | report entries carry `n_steps` | float | Average steps for failed tasks |
+| `agent.avg_n_toolcalls` | report entries carry `n_toolcalls` | float | Average tool calls per task |
+| `agent.avg_n_toolcalls_passed` | report entries carry `n_toolcalls` | float | Average tool calls for passed tasks |
+| `agent.avg_n_toolcalls_failed` | report entries carry `n_toolcalls` | float | Average tool calls for failed tasks |
+| `agent.tool_hallucination_rate` | report entries carry `n_toolcalls` | float | Fraction of tool calls that targeted non-existent tools |
 
 ## Per-Task Fields (`detailed_report`)
 
