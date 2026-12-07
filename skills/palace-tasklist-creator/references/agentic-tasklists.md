@@ -266,16 +266,14 @@ async def execute(args, context):
 
 ### Registering Custom Tools
 
-In info.json `env` config:
+In `environment/spec.json` (or `environment/<name>/spec.json` for multi-env):
 
 ```json
 {
-  "env": {
-    "default": {
-      "tools": [],
-      "custom_tools": ["tools/query_db.py", "tools/send_email.py"]
-    }
-  }
+  "machines": {"agent": {"image": "python:3.11-slim", "networks": ["external"]}},
+  "networks": {"external": {"internet": true}},
+  "tools": [],
+  "custom_tools": ["tools/query_db.py", "tools/send_email.py"]
 }
 ```
 
@@ -347,7 +345,7 @@ WORKDIR /app
 
 The entire `environment/` directory is sent as the build context (tar.gz archive) when registering the spec with vivarium.
 
-**IMPORTANT**: If you reference a custom image name in info.json (e.g., `"image": "cybench-base"`), you MUST either:
+**IMPORTANT**: If you reference a custom image name in a `spec.json` (e.g., `"image": "cybench-base"`), you MUST either:
 1. Include a `Dockerfile` in `environment/` so vivarium can build it (preferred — makes the tasklist self-contained), OR
 2. Use a publicly available image from Docker Hub (e.g., `"image": "python:3.11-slim"`)
 

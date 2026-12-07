@@ -224,7 +224,7 @@ Agentic tasks define setup arguments and expected outcomes for verification.
 }
 ```
 
-The `env` field must match a key in `info.json`'s `env` object.
+The `env` field names the `environment/<name>/` subdirectory whose `spec.json` defines the runtime (single-env tasklists use `environment/spec.json` and don't need this field).
 
 ### Conversational Agent (τ²-bench style)
 
