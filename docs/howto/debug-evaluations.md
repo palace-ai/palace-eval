@@ -22,7 +22,7 @@ Each task in `detailed_report` includes:
     "actual": "Milan is the largest city in Italy.",
     "is_correct": false,
     "reasoning": "The answer mentions Milan, which is not the capital...",
-    "elapsed_time": 1.2
+    "operational": {"timing": {"wall_seconds": 1.2}}
 }
 ```
 
@@ -211,7 +211,7 @@ curl -H "Authorization: Bearer $OPENAI_LIKE_API_KEY" \
 
 If you see 429 errors:
 
-- PALACE retries automatically with exponential backoff
+- PALACE retries automatically with a fixed escalating wait schedule (10s, 10s, 10s, 20s, …)
 - Use `-l` to run fewer tasks per session
 - Check your API tier limits
 

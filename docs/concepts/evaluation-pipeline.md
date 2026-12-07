@@ -39,7 +39,7 @@ for task in tasks:
     results.append(result)
 ```
 
-Tasks are processed sequentially. The `--limit` option can restrict how many tasks are evaluated.
+Tasks are dispatched with bounded concurrency (default 25, configurable with `--concurrency`). The `--limit` option can restrict how many tasks are evaluated.
 
 ### 3. Prompt Adaptation
 
@@ -65,10 +65,10 @@ And consider the following label(s)...
 
 **Criteria Evaluation:**
 ```
-Generate a detailed report based on the following prompt:
-
 {objective}
 ```
+
+The objective is passed directly — criteria are scored post-hoc, not embedded in the prompt.
 
 **Instruction Following:**
 ```
@@ -105,7 +105,7 @@ Request:
   }
 ```
 
-Multiple images are supported (up to 7 per task). Each image attachment is encoded as a separate `image_url` content part.
+Multiple images are supported. Each image attachment is encoded as a separate `image_url` content part.
 
 Images are automatically:
 - Resized to max 1024px dimension (to avoid payload limits)
@@ -173,7 +173,7 @@ Results are saved as JSONL. Each line is a complete evaluation run:
 
 ```json
 {
-    "agent": "gpt-4o",
+    "model": "gpt-4o",
     "tasklist": "GuardBench-EN",
     "accuracy": 0.85,
     "metrics": {"task_count": 20, "evaluated_count": 20, "correct_count": 17, "skipped_count": 0, "task_type": {}, "agent": {}, "operational": {"reasoning_status": "none", "timing": {"total_seconds": 120.0, "wall_seconds": 120.5}, "tokens": {"input_tokens": 9800, "output_tokens": 2400, "total_tokens": 12200}, "attempts": {"total": 20, "max": 1}}},
@@ -207,11 +207,12 @@ PALACE supports evaluating vision-language models on tasks with image attachment
 |------|------------|----------|
 | Text | `.txt`, `.md`, `.json`, etc. | Prepended to prompt |
 | Image | `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp` | Sent via Vision API |
-| Other | `.mp4`, `.pdf`, etc. | Skipped with warning |
+| Audio | `.mp3`, `.wav`, `.ogg`, `.flac` | Sent as an audio content part (degraded to a text placeholder by Anthropic-based models) |
+| Other | `.mp4`, `.pdf`, etc. | Silently ignored for API agents (the task runs without the part); MCP agents skip the task with `unsupported_attachment` |
 
 ### Multi-Image Tasks
 
-Tasks can have multiple image attachments (up to 7 per task). All images are included in a single API request as separate `image_url` content parts. This is used by benchmarks like MMMU where questions reference multiple figures.
+Tasks can have multiple image attachments. All images are included in a single API request as separate `image_url` content parts. This is used by benchmarks like MMMU where questions reference multiple figures.
 
 Tasks declare multiple images via the `attachments` field in `tasks.json`:
 
@@ -283,7 +284,7 @@ Non-vision models will fail on image tasks.
 
 - **QA**: Fixed format ("Provide the direct answer..."). Can be overridden via [I/O adapters](../howto/model-adapters.md).
 - **Classification**: Controlled by `labels` configuration
-- **Criteria Evaluation**: Fixed format ("Generate a detailed report..."). Can be overridden via [I/O adapters](../howto/model-adapters.md).
+- **Criteria Evaluation**: Passes objective directly (no wrapping).
 - **Instruction Following**: Passes objective directly (no wrapping).
 
 ### Verification
@@ -320,8 +321,8 @@ Each skipped task records a machine-readable `skip_reason`:
 | Reason | Trigger |
 |--------|---------|
 | `agent_error` | Agent raised an exception (API error, timeout, etc.) |
-| `unsupported_attachment` | Task has an attachment type the model can't process |
-| `verification_error` | Judge/verification failed on a valid response |
+| `unsupported_attachment` | MCP agent received a task with an attachment type it can't process |
+| `task_error: Max attempts (5) exceeded…` | Judge could not parse its own output after multiple retries — the resulting `ValueError` escapes the agent run and is recorded as a task error |
 
 An agent run that **completes without emitting final text** (`answer` is `None`) is *not* an error: the run is verified with an empty answer. Answer-based task types handle this natively — Criteria Evaluation, QA, and Instruction Following short-circuit to incorrect without spending a judge call; Classification fails on the missing tags through its normal path. Environment-based (Agentic) task types verify the work performed in the execution environment (DB state, files, conversation log), so the task may still be correct. Such tasks carry `operational.final_answer: false` in their report entry for diagnostics.
 
@@ -329,8 +330,8 @@ Skipped tasks appear in the JSONL output with `is_skipped: true` and `is_correct
 
 ### API Errors
 
-- Connection failures trigger retry with exponential backoff
-- Rate limiting (429) triggers automatic retry with backoff
+- Connection failures retry with a fixed escalating wait schedule (10s, 10s, 10s, 20s, …)
+- Rate limiting (429) triggers automatic retry on the same schedule
 - After all retries exhausted, the task is skipped with `agent_error`
 - Vivarium stages (seed, task-file upload, swap, teardown) retry transient
   infrastructure failures (network errors, 429/5xx, disk-pressure 422) with a
@@ -346,7 +347,7 @@ Skipped tasks appear in the JSONL output with `is_skipped: true` and `is_correct
 ### Parsing Errors
 
 - **Classification**: If XML tags can't be parsed, task is marked incorrect (not skipped — the model responded, just badly)
-- **QA/Report Gen**: If judge output is malformed, task is skipped with `verification_error`
+- **QA/Report Gen**: If judge output is malformed after all retries, the judge raises an error and the task is recorded with `task_error: Max attempts (5) exceeded…`
 
 ### Validation Errors
 

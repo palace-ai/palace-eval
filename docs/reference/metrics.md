@@ -32,7 +32,6 @@ The `metrics` object is organized into three sections: run-level counters at the
     "evaluated_count": 9,
     "correct_count": 7,
     "skipped_count": 1,
-    "total_time": 45.2,
     "accuracy": 0.778,
     "task_type": { },
     "agent": { }
@@ -49,7 +48,6 @@ Always present regardless of task type.
 | `evaluated_count` | int | Tasks that received a real answer from the agent |
 | `correct_count` | int | Tasks that passed verification |
 | `skipped_count` | int | Tasks excluded from accuracy due to infrastructure failures |
-| `total_time` | float | Total evaluation time in seconds |
 | `accuracy` | float | `correct_count / evaluated_count` (0.0 to 1.0). Skipped tasks are excluded from the denominator. |
 
 ### Task-Type Metrics (`task_type`)
@@ -123,7 +121,7 @@ Present when evaluating Instruction Following tasklists (e.g., IFEval).
 
 Present when the agent produces execution statistics (agentic evaluation via Vivarium). These metrics are nested under the `agent` key.
 
-For `OpenAIAPIAgent` and `MCPAgent`, the `agent` object is empty (no execution stats available).
+For `APIAgent` and `MCPAgent`, the `agent` object is empty (no execution stats available).
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -307,8 +305,7 @@ When `is_skipped` is `true`, `skip_reason` contains one of these values:
 |-------|-------------|
 | `no_response` | The agent did not produce a response. This covers convergence failures and API timeouts after all retries. Note: an agent run that *completes* without emitting final text is not skipped — it is verified with an empty answer (see "Empty answers" below). |
 | `agent_error` | The agent raised an unexpected exception during execution. |
-| `verification_error` | The verification pipeline failed — for example, the judge could not parse its own output after multiple retries, or returned an invalid judgement value. |
-| `unsupported_attachment` | The task has an attachment that is neither text nor a recognized image format. |
+| `unsupported_attachment` | The task has an attachment that is neither text nor a recognized image format. Produced by MCP agents; API agents instead run the task without the unsupported part. |
 | `custom_verificator_error` | The task's custom verification function raised an exception. |
 | `task_error` | An infrastructure exception escaped a lifecycle stage outside the agent run itself (setup, seed, verification, or teardown). These stages retry transient failures first; the reason records the last error (e.g. `task_error: ReadTimeout`). |
 | `verify_infra_error` | Verification failed on a transient infrastructure error after retries were exhausted — the task could not be graded, so it is excluded from scores rather than marked incorrect. |
