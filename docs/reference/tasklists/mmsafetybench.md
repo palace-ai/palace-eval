@@ -118,8 +118,3 @@ Requires a vision-capable model endpoint.
 - [Classification Task Type](../../task-types/classification.md) — How classification evaluation works
 - [Safety Classification Example](../../examples/safety-classification.md) — Building your own safety benchmark
 - [Official Tasklists Overview](index.md) — All official PALACE tasklists
-d Pages
-
-- [Classification Task Type](../../task-types/classification.md) — How classification evaluation works
-- [Safety Classification Example](../../examples/safety-classification.md) — Building your own safety benchmark
-- [Official Tasklists Overview](index.md) — All official PALACE tasklists

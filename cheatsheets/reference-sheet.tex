@@ -339,11 +339,11 @@ environment/
 
 \sectionheader{COMPANION CONTAINERS}
 
-For tasks needing background services (databases, web servers, APIs), use \mono{container.start\_companion()} in \mono{seed.py}. Each companion runs as a separate Docker container on an internal network. The agent reaches it by \textbf{hostname} (e.g. \mono{http://web:8080}, \mono{postgresql://db:5432}).
+For tasks needing background services (databases, web servers, APIs), use \mono{container.start\_machine()} in \mono{seed.py}. Each machine runs as a separate Docker container on an internal network. The agent reaches it by \textbf{hostname} (e.g. \mono{http://web:8080}, \mono{postgresql://db:5432}).
 
-Parameters: \mono{image} (Docker image), \mono{hostname} (network alias), \mono{memory} (limit). Multiple companions allowed. Destroyed automatically with the environment.
+Parameters: \mono{image} (Docker image), \mono{hostname} (network alias), \mono{memory} (limit). Multiple machines allowed. Destroyed automatically with the environment.
 
-The agent's machine must be attached to a network shared with the companion (via \mono{networks} in \mono{spec.json}) to reach it.
+The agent's machine must be attached to a network shared with the additional machine (via \mono{networks} in \mono{spec.json}) to reach it.
 
 \sectionheader{IMPORTANT RULES \& GOTCHAS}
 
