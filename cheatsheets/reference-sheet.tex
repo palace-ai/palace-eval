@@ -3,7 +3,7 @@
 
 \begin{document}
 
-\doctitle{PALACE Tasklist Format}{--- Reference Sheet \textbar\ Compatible with palace-eval 1.0.x}
+\doctitle{PALACE Tasklist Format}{--- Reference Sheet \textbar\ Compatible with palace-eval 1.4.x}
 
 \begin{multicols}{3}
 
@@ -200,33 +200,37 @@ Each constraint has \mono{type} (checker name) and \mono{params} (checker argume
 
 Agentic benchmarks run an LLM agent inside a Docker container with tools. The agent can execute commands, read/write files, browse the web. Your \mono{verify.py} script checks whether it succeeded.
 
-\important{You need to provide:} (1) \mono{info.json} with \mono{env} config, (2) \mono{tasks.json} with \mono{seed\_args} and \mono{expected\_outcome}, (3) \mono{environment/seed.py} to set up the container, (4) \mono{environment/verify.py} to evaluate the result.
+\important{You need to provide:} (1) \mono{environment/spec.json} with the environment config, (2) \mono{tasks.json} with \mono{seed\_args} and \mono{expected\_outcome}, (3) \mono{environment/seed.py} to set up the container, (4) \mono{environment/verify.py} to evaluate the result.
 
 In \mono{tasks.json}, agentic tasks use these additional fields:
 
-\mono{env} --- which environment to use (required if \mono{info.json} defines multiple environments).
+\mono{env} --- which environment (subdirectory of \mono{environment/}) to use; required when the tasklist defines multiple environments.
 
 \mono{seed\_args} --- arbitrary dict passed to \mono{seed.py} as its first argument. Put setup data here (source code, commit hashes, configs).
 
 \mono{expected\_outcome} --- arbitrary dict passed to \mono{verify.py} as its first argument. Put success criteria here (test commands, expected flags, assertions).
 
-\sectionheader{AGENTIC --- INFO.JSON ENV CONFIG}
+\sectionheader{AGENTIC --- ENVIRONMENT SPEC (SPEC.JSON)}
 
-The \mono{env} key (\textbf{required} for Agentic) maps environment names to Docker specs:
+The environment lives in \mono{environment/spec.json} (single env) or \mono{environment/<name>/spec.json} (one per env; tasks then select via an \mono{env} field). It declares the vivarium runtime machines, networks, and tools:
 
 \begin{lstlisting}
-"env": {"default": {
+// environment/spec.json
+{"machines": {"agent": {
   "image": "python:3.11-slim",
-  "tools": ["bash","read","write","edit",
-            "grep","glob","ls"],
-  "resources":{"memory":"4g","cpus":2.0,
-               "network":false},
-  "custom_tools":["tools/query_db.py"],
-  "agent_instructions":"You are a coding assistant."
-}}
+  "networks": ["external"],
+  "resources": {"memory":"4g","cpus":2.0}
+ }},
+ "networks": {"external": {"internet": true}},
+ "tools": ["bash","read","write","edit",
+           "grep","glob","ls"],
+ "custom_tools":["tools/query_db.py"],
+ "agent_instructions":"You are a coding assistant."}
 \end{lstlisting}
 
-\mono{image} --- Docker image (public or custom with Dockerfile in \mono{environment/}).
+\mono{machines} --- maps machine names to Docker specs. The agent runs on \mono{agent} by default (rename via \mono{agent\_machine}).
+
+\mono{image} --- Docker image, or \mono{./Dockerfile} for a custom build from the environment directory.
 
 \mono{tools} --- built-in tools: \note{bash, read, write, edit, grep, glob, ls, web\_fetch, web\_search}. Set \mono{[]} for custom-tools-only.
 
@@ -254,7 +258,7 @@ async def seed(seed_args, container):
         raise RuntimeError(f"Setup failed: {output}")
 
     # Start a companion service
-    await container.start_companion(
+    await container.start_machine(
         image="postgres:15",
         hostname="db", memory="512m")
 \end{lstlisting}
@@ -310,21 +314,22 @@ async def execute(args, context):
 await container.read(path)         -> str
 await container.write(path, bytes) -> None
 await container.exec(cmd, timeout) -> (int, str)
-await container.start_companion(image, hostname, mem)
+await container.start_machine(image, hostname, mem)
 \end{lstlisting}
 
 \important{Remember:} \mono{write()} takes bytes --- always use \mono{.encode()}. \mono{read()} returns str.
 
 \sectionheader{MULTI-ENVIRONMENT TASKLISTS}
 
-When different tasks need different Docker images, define multiple entries in \mono{env}. Each task \textbf{must} then specify which environment it uses via an \mono{env} field:
+When different tasks need different Docker images, create one \mono{spec.json} per environment: \mono{environment/python-django/spec.json}, \mono{environment/js-express/spec.json}, etc. Each task \textbf{must} then specify which environment it uses via an \mono{env} field:
 
 \begin{lstlisting}
-// info.json:
-"env": {
-  "python-django":{"image":"swe:django",...},
-  "js-express":{"image":"swe:express",...}
-}
+// environment layout:
+environment/
+  python-django/spec.json   // {"machines":{...}}
+  js-express/spec.json      // {"machines":{...}}
+  seed.py                   // shared across envs
+  verify.py                 // shared across envs
 // tasks.json:
 [{"id":"t1","env":"python-django",...},
  {"id":"t2","env":"js-express",...}]
@@ -338,7 +343,7 @@ For tasks needing background services (databases, web servers, APIs), use \mono{
 
 Parameters: \mono{image} (Docker image), \mono{hostname} (network alias), \mono{memory} (limit). Multiple companions allowed. Destroyed automatically with the environment.
 
-The agent's \mono{network} resource must be \mono{true} to reach companions.
+The agent's machine must be attached to a network shared with the companion (via \mono{networks} in \mono{spec.json}) to reach it.
 
 \sectionheader{IMPORTANT RULES \& GOTCHAS}
 
@@ -346,7 +351,7 @@ The agent's \mono{network} resource must be \mono{true} to reach companions.
 
 \bull All \mono{id} values must be unique across the entire tasklist
 
-\bull Agentic \mono{info.json} \textbf{must} have the \mono{env} key --- omitting it causes a crash
+\bull Agentic tasklists \textbf{must} include \mono{environment/spec.json} (or per-env subdirectories) --- with no environment defined, vivarium falls back to its built-in default spec
 
 \bull \mono{seed.py}, \mono{verify.py}, and tool \mono{execute()} must be \textbf{async def}
 

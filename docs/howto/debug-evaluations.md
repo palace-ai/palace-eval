@@ -21,12 +21,11 @@ Each task in `detailed_report` includes:
     "expected": "Rome",
     "actual": "Milan is the largest city in Italy.",
     "is_correct": false,
-    "reasoning": "The answer mentions Milan, which is not the capital...",
-    "elapsed_time": 1.2
+    "reasoning": "The answer mentions Milan, which is not the capital..."
 }
 ```
 
-The `reasoning` field explains why the judge marked it incorrect.
+The `reasoning` field explains why the judge marked it incorrect. Per-task timing is in the `operational.timing` bucket (e.g. `operational.timing.wall_seconds`).
 
 ### QA Judge Issues
 

@@ -169,7 +169,7 @@ The output contains a `detailed_report` with each task's result (keyed by task I
 
 ```json
 {
-    "agent": "gpt-4o",
+    "model": "gpt-4o",
     "tasklist": "EuropeanCapitals",
     "accuracy": 1.0,
     "metrics": {
@@ -177,9 +177,13 @@ The output contains a `detailed_report` with each task's result (keyed by task I
         "evaluated_count": 5,
         "correct_count": 5,
         "skipped_count": 0,
-        "total_time": 12.5,
+        "error_count": 0,
+        "unsupported_count": 0,
         "task_type": {},
-        "agent": {}
+        "agent": {},
+        "operational": {
+            "timing": {"total_seconds": 12.5, "wall_seconds": 13.0}
+        }
     },
     "detailed_report": {
         "capitals_001": {

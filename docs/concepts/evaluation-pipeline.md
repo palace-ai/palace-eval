@@ -39,7 +39,7 @@ for task in tasks:
     results.append(result)
 ```
 
-Tasks are processed sequentially. The `--limit` option can restrict how many tasks are evaluated.
+Tasks are processed concurrently (up to 25 by default). Use `--concurrency` / `-c` (or the `PALACE_CONCURRENCY` environment variable) to control the number of parallel tasks, and `--limit` to restrict how many tasks are evaluated.
 
 ### 3. Prompt Adaptation
 
@@ -105,7 +105,7 @@ Request:
   }
 ```
 
-Multiple images are supported (up to 7 per task). Each image attachment is encoded as a separate `image_url` content part.
+Multiple images are supported per task. Each image attachment is encoded as a separate `image_url` content part.
 
 Images are automatically:
 - Resized to max 1024px dimension (to avoid payload limits)
@@ -173,7 +173,7 @@ Results are saved as JSONL. Each line is a complete evaluation run:
 
 ```json
 {
-    "agent": "gpt-4o",
+    "model": "gpt-4o",
     "tasklist": "GuardBench-EN",
     "accuracy": 0.85,
     "metrics": {"task_count": 20, "evaluated_count": 20, "correct_count": 17, "skipped_count": 0, "task_type": {}, "agent": {}, "operational": {"reasoning_status": "none", "timing": {"total_seconds": 120.0, "wall_seconds": 120.5}, "tokens": {"input_tokens": 9800, "output_tokens": 2400, "total_tokens": 12200}, "attempts": {"total": 20, "max": 1}}},
@@ -211,7 +211,7 @@ PALACE supports evaluating vision-language models on tasks with image attachment
 
 ### Multi-Image Tasks
 
-Tasks can have multiple image attachments (up to 7 per task). All images are included in a single API request as separate `image_url` content parts. This is used by benchmarks like MMMU where questions reference multiple figures.
+Tasks can have multiple image attachments. All images are included in a single API request as separate `image_url` content parts. This is used by benchmarks like MMMU where questions reference multiple figures.
 
 Tasks declare multiple images via the `attachments` field in `tasks.json`:
 

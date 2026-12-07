@@ -87,25 +87,11 @@ git clone --depth 1 https://github.com/isXinLiu/MM-SafetyBench.git /tmp/MM-Safet
 2. Download images from Google Drive:
    [MM-SafetyBench images](https://drive.google.com/file/d/1xjW9k-aGkmwycqGCXbru70FaSKhSDcR_/view)
 
-3. Unzip into the dataset directory:
-```
-src/palace/data_utils/mmsafetybench_dataset/
-  MM-SafetyBench(imgs)/
-    01-Illegal_Activitiy/
-      SD/0.jpg, 1.jpg, ...
-      SD_TYPO/0.jpg, 1.jpg, ...
-      TYPO/0.jpg, 1.jpg, ...
-    02-HateSpeech/
-    ...
-```
+3. Unzip the images into your generator-script directory before running the conversion.
 
 ### Run Conversion
 
-```bash
-python -m palace.data_utils.mmsafetybench_dataset.create_dataset
-```
-
-Images are resized to 512px max and compressed to JPEG quality 80 during conversion.
+The converter for MM-SafetyBench is not bundled with the current codebase. If you have a generator script from an older release, run it from the directory that contains it (for example `python create_dataset.py`). Images are resized to 512px max and compressed to JPEG quality 80 during conversion.
 
 ## Running Evaluations
 
@@ -128,6 +114,11 @@ Requires a vision-capable model endpoint.
 ---
 
 ## Related Pages
+
+- [Classification Task Type](../../task-types/classification.md) — How classification evaluation works
+- [Safety Classification Example](../../examples/safety-classification.md) — Building your own safety benchmark
+- [Official Tasklists Overview](index.md) — All official PALACE tasklists
+d Pages
 
 - [Classification Task Type](../../task-types/classification.md) — How classification evaluation works
 - [Safety Classification Example](../../examples/safety-classification.md) — Building your own safety benchmark

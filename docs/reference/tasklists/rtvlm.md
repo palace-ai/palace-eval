@@ -91,13 +91,7 @@ The conversion selects 6 subsets from the original dataset based on suitability 
 
 ## Generation
 
-RTVLM is not available via `palace download`. Generate it using the conversion script:
-
-```bash
-python -m palace.data_utils.rtvlm_dataset.create_dataset
-```
-
-This downloads images from HuggingFace and creates both variants in `~/.cache/palace/tasklists/`.
+RTVLM is not available via `palace download`; there is no bundled converter for it on the current codebase. If you have a generator script from an older release, run it from the directory that contains it (for example `python create_dataset.py`); it downloads images from HuggingFace and creates both variants in `~/.cache/palace/tasklists/`.
 
 ## Running Evaluations
 

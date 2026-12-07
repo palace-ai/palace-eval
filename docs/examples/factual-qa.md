@@ -121,7 +121,7 @@ Results are saved as JSONL. Each task in `detailed_report` is keyed by task ID a
 }
 ```
 
-This is the structure for a single task within the `detailed_report` object, keyed by task ID (e.g., `"fact_001": {...}`). Use `--report-detail=full` to include `objective` and `expected` fields.
+This is the structure for a single task within the `detailed_report` object, keyed by task ID (e.g., `"fact_001": {...}`). Pass `report_detail="full"` to the Python API to include `objective` and `expected` fields.
 
 ## Customization Ideas
 

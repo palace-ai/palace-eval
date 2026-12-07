@@ -122,7 +122,7 @@ For benchmarks not on HuggingFace, or when you need custom processing logic.
 ### Location Convention
 
 ```
-palace-eval/src/palace/data_utils/{benchmark_name}_dataset/
+{your_generator_dir}/{benchmark_name}_dataset/
 ├── __init__.py           # Empty
 ├── create_dataset.py     # Generator script
 └── (source data files)   # Optional: local data
@@ -321,7 +321,7 @@ Set `"inline_attachment": true` in the download config. The content from the spe
 
 ```bash
 cd palace-eval
-python -m palace.data_utils.my_benchmark_dataset.create_dataset
+python -m {benchmark_name}_dataset.create_dataset
 ```
 
 Or if standalone:
@@ -331,5 +331,5 @@ python create_dataset.py
 
 Output goes to `~/.cache/palace/tasklists/{name}/`. Verify with:
 ```bash
-python .kiro/skills/palace-tasklist-creator/scripts/validate_tasklist.py ~/.cache/palace/tasklists/{name}
+python skills/palace-tasklist-creator/scripts/validate_tasklist.py ~/.cache/palace/tasklists/{name}
 ```

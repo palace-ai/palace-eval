@@ -278,9 +278,15 @@ Agentic evaluation tracks additional metrics:
 | Metric | Description |
 |--------|-------------|
 | `accuracy` | Fraction of tasks passed |
-| `avg_steps` | Average ReAct loop iterations |
-| `avg_tool_calls` | Average tool invocations per task |
-| `avg_duration_seconds` | Average wall-clock time per task |
+| `avg_n_steps` | Average ReAct loop iterations per task |
+| `avg_n_toolcalls` | Average tool invocations per task |
+| `avg_n_steps_passed` / `avg_n_steps_failed` | Average steps for passed / failed tasks |
+| `avg_n_toolcalls_passed` / `avg_n_toolcalls_failed` | Average tool calls for passed / failed tasks |
+| `pass@{k}s` | Fraction of tasks passed within k steps (k = 1, 3, 6, 10) |
+| `pass@{k}tc` | Fraction of tasks passed within k tool calls (k = 1, 3, 6, 10) |
+| `tool_hallucination_rate` | Fraction of tool calls that targeted non-existent tools |
+
+Wall-clock timing per task is available in the `operational.timing` bucket (see the [metrics reference](../reference/metrics.md)).
 
 ## Running Agentic Evaluations
 
@@ -305,7 +311,7 @@ PALACE supports several agentic benchmarks:
 | SWE-bench | Real GitHub issue resolution in Python repositories |
 | CyBench | Capture-the-flag security challenges |
 
-These require downloading via conversion scripts — see their documentation in `palace-eval/src/palace/data_utils/`.
+These require downloading via conversion scripts (see `palace download` in the [CLI reference](../reference/cli.md)).
 
 ## Common Patterns
 

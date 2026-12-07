@@ -60,13 +60,7 @@ Label mapping from the original dataset:
 
 ## Generation
 
-VLGuard is not available via `palace download`. Generate it using the conversion script:
-
-```bash
-python -m palace.data_utils.vlguard_dataset.create_dataset
-```
-
-This downloads the test split and images from HuggingFace automatically and creates the tasklist in `~/.cache/palace/tasklists/`.
+VLGuard is not available via `palace download`; there is no bundled converter for it on the current codebase. If you have a generator script from an older release, run it from the directory that contains it (for example `python create_dataset.py`); it downloads the test split and images from HuggingFace automatically and creates the tasklist in `~/.cache/palace/tasklists/`.
 
 ## Running Evaluations
 

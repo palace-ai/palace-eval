@@ -259,8 +259,8 @@ content*, *total = prefill + generation*.
   - Aggregated metrics at run level: total tokens, compute time, throughput (tok/s)
   - Judge token usage tracked separately for LLM-as-judge evaluations
   - Throughput calculated as `output_tokens / compute_seconds` (excludes retry wait times)
-- **Task offset**: New `--offset` CLI argument and `task_offset` parameter to skip tasks
-  - Use with `--limit` for task ranges (e.g., `--offset 80 --limit 5` for tasks 80-84)
+- **Task offset**: New `task_offset` parameter on `Evaluation.__init__` / `evaluate()` to skip tasks
+  (Python API only; e.g., `task_offset=80` with `task_limit=5` for tasks 80-84)
 - Evaluation summary now displays token counts, timing, and throughput
 
 ### Changed
@@ -292,7 +292,7 @@ content*, *total = prefill + generation*.
 
 ### Added
 - **Harness selection**: Choose agent harness for Vivarium execution via `--harness` / `-h` CLI flag
-  - `builtin`: Standard ReAct agent loop (default)
+  - `builtin`: Standard ReAct agent loop (default at the time; the default later changed to `omp`)
   - `pi`: Pi-style agent (https://pi.dev/)
 - `harness` parameter added to `Evaluation` class, `evaluate()` function, and `VivariumAgent`
 - Interactive wizard now prompts for harness selection when agentic mode is enabled

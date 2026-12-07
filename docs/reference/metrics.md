@@ -20,7 +20,7 @@ Each line represents a complete evaluation run containing all task results.
 | `tasklist` | string | Name of the tasklist evaluated |
 | `accuracy` | float | Overall accuracy (0.0 to 1.0) |
 | `metrics` | object | Aggregated metrics (see below) |
-| `detailed_report` | object | Per-task results keyed by task ID. Omitted with `--report-detail=none`. |
+| `detailed_report` | object | Per-task results keyed by task ID. Omitted when `report_detail="none"` (Python API only). |
 
 ## Metrics Object
 
@@ -32,10 +32,12 @@ The `metrics` object is organized into three sections: run-level counters at the
     "evaluated_count": 9,
     "correct_count": 7,
     "skipped_count": 1,
-    "total_time": 45.2,
+    "error_count": 0,
+    "unsupported_count": 0,
     "accuracy": 0.778,
     "task_type": { },
-    "agent": { }
+    "agent": { },
+    "operational": { }
 }
 ```
 
@@ -49,8 +51,10 @@ Always present regardless of task type.
 | `evaluated_count` | int | Tasks that received a real answer from the agent |
 | `correct_count` | int | Tasks that passed verification |
 | `skipped_count` | int | Tasks excluded from accuracy due to infrastructure failures |
-| `total_time` | float | Total evaluation time in seconds |
+| `error_count` | int | Tasks that failed with an error (subset of `skipped_count`) |
+| `unsupported_count` | int | Tasks skipped due to unsupported attachments (subset of `skipped_count`) |
 | `accuracy` | float | `correct_count / evaluated_count` (0.0 to 1.0). Skipped tasks are excluded from the denominator. |
+| `operational` | object | Aggregated operational metrics. Run timing lives in `operational.timing` (`total_seconds`, `wall_seconds`). |
 
 ### Task-Type Metrics (`task_type`)
 
@@ -123,7 +127,7 @@ Present when evaluating Instruction Following tasklists (e.g., IFEval).
 
 Present when the agent produces execution statistics (agentic evaluation via Vivarium). These metrics are nested under the `agent` key.
 
-For `OpenAIAPIAgent` and `MCPAgent`, the `agent` object is empty (no execution stats available).
+For `APIAgent` and `MCPAgent`, the `agent` object is empty (no execution stats available).
 
 | Field | Type | Description |
 |-------|------|-------------|

@@ -76,6 +76,6 @@ The official PALACE tasklists share several design principles:
 
 ## Related Pages
 
-- [Task Types Overview](../task-types/index.md) — Understanding QA, Classification, and Criteria Evaluation
+- [Task Types Overview](../../task-types/index.md) — Understanding QA, Classification, and Criteria Evaluation
 - [info.json Reference](../info-json.md) — Complete specification for tasklist metadata
 - [tasks.json Reference](../tasks-json.md) — Complete specification for task files
