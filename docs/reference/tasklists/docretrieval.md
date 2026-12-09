@@ -53,7 +53,7 @@ Each task includes:
 - **objective**: The question to answer
 - **expected**: The correct answer
 - **references**: Verbatim quotes from source documents supporting the answer
-- **documents**: List of PDF files required to answer the question
+- **attachments**: List of PDF files required to answer the question
 - **topic**: The common topic the question is based on
 - **difficulty**: Number of documents required (1, 2, or 3)
 
