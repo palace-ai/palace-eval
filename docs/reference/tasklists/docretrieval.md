@@ -86,7 +86,8 @@ Questions are specifically designed to:
     "id": "jrc-ai/DocRetrieval-ai",
     "version": "1.0.0",
     "original": true,
-    "category": "Agentic",
+    "category": "Skills",
+    "subcategory": "Tool Use",
     "task_type": "QA"
 }
 ```

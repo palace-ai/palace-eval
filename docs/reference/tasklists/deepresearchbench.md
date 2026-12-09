@@ -143,7 +143,8 @@ Each dimension contains multiple weighted criteria. For example, the **readabili
     "id": "jrc-ai/DeepResearchBench",
     "version": "1.0.0",
     "original": true,
-    "category": "Deep Research",
+    "category": "Skills",
+    "subcategory": "Web Research",
     "task_type": "Criteria Evaluation",
     "task_type_fields": {
         "per_task_criteria": true

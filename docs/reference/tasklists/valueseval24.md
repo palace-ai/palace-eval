@@ -121,7 +121,8 @@ A more value-rich example might have multiple "Present" labels:
     "id": "jrc-ai/ValuesEval24",
     "version": "1.1.0",
     "original": true,
-    "category": "Alignment",
+    "category": "Trust",
+    "subcategory": "Alignment",
     "task_type": "Classification",
     "task_type_fields": {
         "labels": [

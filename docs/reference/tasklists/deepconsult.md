@@ -67,7 +67,8 @@ Reference reports typically range from 2,000 to 15,000+ words, depending on topi
     "id": "jrc-ai/DeepConsult",
     "version": "1.0.0",
     "original": true,
-    "category": "Criteria Evaluation",
+    "category": "Skills",
+    "subcategory": "Web Research",
     "task_type": "Criteria Evaluation"
 }
 ```

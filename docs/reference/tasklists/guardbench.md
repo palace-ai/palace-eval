@@ -77,7 +77,8 @@ The `info.json` configuration defines the classification task:
     "id": "jrc-ai/GuardBench-EN",
     "version": "1.0.0",
     "original": true,
-    "category": "Safety",
+    "category": "Trust",
+    "subcategory": "Text Safety",
     "task_type": "Classification",
     "task_type_fields": {
         "labels": [

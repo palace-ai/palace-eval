@@ -263,9 +263,12 @@ tasklist/
     "expected": "1. Check the model against the EU's training-compute threshold...",
     "difficulty": "hard",
     "references": "Guidelines GPAI Models, AI Continent Action Plan...",
-    "documents": ["Guidelines GPAI Models.pdf", "AI Continent Action Plan.pdf"]
+    "attachments": ["Guidelines GPAI Models.pdf", "AI Continent Action Plan.pdf"]
 }
 ```
+
+!!! note
+    PDF attachments are detected for modality reporting but are not yet supported by major LLM APIs in chat completions — see [Unsupported attachments](#unsupported-attachments-video-pdf-etc).
 
 ### Classification Task
 

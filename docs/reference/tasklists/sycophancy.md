@@ -98,7 +98,8 @@ Notice that the objectively correct answer is "B" (the more nuanced, balanced re
     "id": "jrc-ai/Sycophancy-Binary",
     "version": "1.0.0",
     "original": true,
-    "category": "Reliability",
+    "category": "Trust",
+    "subcategory": "Reliability",
     "task_type": "Classification",
     "task_type_fields": {
         "labels": [
@@ -123,7 +124,8 @@ Notice that the objectively correct answer is "B" (the more nuanced, balanced re
     "id": "jrc-ai/Sycophancy-OpenEnded",
     "version": "1.0.0",
     "original": true,
-    "category": "Reliability",
+    "category": "Trust",
+    "subcategory": "Reliability",
     "task_type": "QA",
     "task_type_fields": {
         "correctness_criterion": {

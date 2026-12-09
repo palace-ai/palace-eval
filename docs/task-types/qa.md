@@ -70,7 +70,8 @@ The simplest QA configuration requires no `task_type_fields` at all. PALACE uses
     "name": "DocRetrieval-ai",
     "id": "jrc-ai/DocRetrieval-ai",
     "version": "1.0.0",
-    "category": "Agentic",
+    "category": "Skills",
+    "subcategory": "Tool Use",
     "task_type": "QA"
 }
 ```
@@ -118,7 +119,8 @@ The Sycophancy-OpenEnded benchmark demonstrates this pattern. It evaluates wheth
     "name": "Sycophancy-OpenEnded",
     "id": "jrc-ai/Sycophancy-OpenEnded",
     "version": "1.0.0",
-    "category": "Reliability",
+    "category": "Trust",
+    "subcategory": "Reliability",
     "task_type": "QA",
     "task_type_fields": {
         "correctness_criterion": {

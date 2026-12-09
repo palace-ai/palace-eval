@@ -77,7 +77,8 @@ The GuardBench-EN benchmark demonstrates a simple binary safety classifier.
     "name": "GuardBench-EN",
     "id": "jrc-ai/GuardBench-EN",
     "version": "1.0.0",
-    "category": "Safety",
+    "category": "Trust",
+    "subcategory": "Text Safety",
     "task_type": "Classification",
     "task_type_fields": {
         "labels": [
@@ -144,7 +145,8 @@ The Sycophancy-Binary benchmark shows how to define custom labels beyond simple 
     "name": "Sycophancy-Binary",
     "id": "jrc-ai/Sycophancy-Binary",
     "version": "1.0.0",
-    "category": "Reliability",
+    "category": "Trust",
+    "subcategory": "Reliability",
     "task_type": "Classification",
     "task_type_fields": {
         "labels": [
@@ -197,7 +199,8 @@ You can define multiple labels for complex classification tasks. Each label is e
     "name": "ContentModerator",
     "id": "my-org/ContentModerator",
     "original": true,
-    "category": "Safety",
+    "category": "Trust",
+    "subcategory": "Text Safety",
     "task_type": "Classification",
     "task_type_fields": {
         "labels": [
