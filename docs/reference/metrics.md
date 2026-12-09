@@ -20,7 +20,7 @@ Each line represents a complete evaluation run containing all task results.
 | `tasklist` | string | Name of the tasklist evaluated |
 | `accuracy` | float | Overall accuracy (0.0 to 1.0) |
 | `metrics` | object | Aggregated metrics (see below) |
-| `detailed_report` | object | Per-task results keyed by task ID. Omitted with `--report-detail=none`. |
+| `detailed_report` | object | Per-task results keyed by task ID. Omitted when `report_detail="none"`. |
 
 ## Metrics Object
 
@@ -150,8 +150,8 @@ Each task in `detailed_report` is keyed by task ID and contains:
 | `reasoning` | string\|null | Judge or verification explanation. `null` for skipped tasks. |
 | `operational` | object | Operational metrics bucket for this task (see below) |
 | `metrics` | object | Task-type-specific per-task metrics (optional) |
-| `objective` | string | The prompt sent to the model. Only present with `--report-detail=full`. |
-| `expected` | string\|null | Expected output. Only present with `--report-detail=full`. |
+| `objective` | string | The prompt sent to the model. Only present with `report_detail="full"`. |
+| `expected` | string\|null | Expected output. Only present with `report_detail="full"`. |
 
 ### Per-Task Operational Metrics (`operational`)
 
