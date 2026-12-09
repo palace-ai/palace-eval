@@ -90,9 +90,9 @@ Evaluating (run 1/1)
 📜 on tasklist SimpleQA
 ⚖️  judge gpt-4o
 
-[1/10] SimpleQA_0 ✓
-[2/10] SimpleQA_1 ✓
-[3/10] SimpleQA_2 ✗
+[1/10] SimpleQA_0: ✓ (1.2s)
+[2/10] SimpleQA_1: ✓ (0.9s)
+[3/10] SimpleQA_2: ✗ (0.5s)
 ...
 
 ╭─ Evaluation Report ──────────────────────────╮
