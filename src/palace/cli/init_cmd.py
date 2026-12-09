@@ -24,7 +24,7 @@ from palace.utils.printing import print
 
 # Task type templates
 TASK_TYPES = ["QA", "Classification", "Criteria Evaluation", "Instruction Following", "Agentic"]
-CATEGORIES = ["Knowledge", "Reasoning", "Coding", "Safety", "Instruction Following", "Agentic", "Multimodal", "Other"]
+CATEGORIES = ["Reasoning", "Knowledge", "Trust", "Skills", "Literacy"]  # must match validator.CATEGORY_TAXONOMY
 
 
 @click.command()
