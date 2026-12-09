@@ -159,7 +159,7 @@ with open(out_dir / "tasks.json", "w", encoding="utf-8") as f:
 info = {
     "name": TASKLIST_NAME,
     "task_type": "QA",
-    "category": "My Category",
+    "category": "Knowledge",
     "input_modalities": ["text"],
     "output_modalities": ["text"],
 }
@@ -198,7 +198,8 @@ info = {
     "id": f"org/{TASKLIST_NAME}",
     "version": "1.0.0",
     "original": True,
-    "category": "Safety",
+    "category": "Trust",
+  "subcategory": "Text Safety",
     "task_type": "Classification",
     "task_type_fields": {
         "labels": [
@@ -252,7 +253,8 @@ for item in ds:
 info = {
     "name": TASKLIST_NAME,
     "task_type": "Agentic",
-    "category": "Code Generation",
+    "category": "Skills",
+  "subcategory": "Software Engineering",
     "input_modalities": ["text"],
     "output_modalities": ["text"],
 }

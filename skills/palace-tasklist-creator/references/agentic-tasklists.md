@@ -266,16 +266,12 @@ async def execute(args, context):
 
 ### Registering Custom Tools
 
-In info.json `env` config:
+In `environment/spec.json` (or `environment/<name>/spec.json` for multi-env):
 
 ```json
 {
-  "env": {
-    "default": {
-      "tools": [],
-      "custom_tools": ["tools/query_db.py", "tools/send_email.py"]
-    }
-  }
+  "tools": [],
+  "custom_tools": ["tools/query_db.py", "tools/send_email.py"]
 }
 ```
 

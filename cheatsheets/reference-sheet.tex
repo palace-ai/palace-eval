@@ -33,7 +33,7 @@ The \mono{task\_type} field in \mono{info.json} determines how the model's outpu
 
 \tasktype{Classification} --- You want the model to assign labels from a fixed set of classes. Verification is exact match. Best for safety classification, topic tagging, sentiment analysis, multiple-choice.
 
-\tasktype{Criteria Evaluation} --- You want the model to generate a long-form report or essay, scored on multiple quality dimensions. An LLM judge rates each criterion 1--5. Best for research reports, creative writing, summarization quality.
+\tasktype{Criteria Evaluation} --- You want the model to generate a long-form report or essay, scored on multiple quality dimensions. The judge assigns a gap score (0--5) per AB/BA comparison; the two gaps combine into a per-criterion score ($-10$dots$+10$). Best for research reports, creative writing, summarization quality.
 
 \tasktype{Instruction Following} --- You want to test if the model follows format constraints (word count, forbidden words, required endings). Verification is fully programmatic --- no LLM judge. Best for format compliance testing.
 
@@ -49,7 +49,7 @@ Every tasklist's \mono{info.json} must have at minimum:
 {
   "name": "My-Benchmark",
   "task_type": "QA",
-  "category": "Safety",
+  "category": "Trust",
   "subcategory": "Text Safety",
   "input_modalities": ["text"],
   "output_modalities": ["text"]
@@ -60,7 +60,7 @@ Every tasklist's \mono{info.json} must have at minimum:
 
 \mono{task\_type} --- one of the 5 types above (case-sensitive).
 
-\mono{category} / \mono{subcategory} --- for organizing benchmarks in the UI (e.g. ``Safety'' $\rightarrow$ ``Text Safety'').
+\mono{category} / \mono{subcategory} --- for organizing benchmarks in the UI. Valid categories: \note{Reasoning, Knowledge, Trust, Skills, Literacy} (e.g. ``Trust'' $\rightarrow$ ``Text Safety'').
 
 \mono{input\_modalities} --- what the model receives: \mono{["text"]}, \mono{["text","image"]}, or \mono{["text","audio"]}.
 
@@ -171,7 +171,7 @@ Each \textbf{dimension} has: \mono{name} (identifier), \mono{weight} (importance
 
 Each \textbf{criterion} has: \mono{name} (identifier), \mono{weight} (within its dimension --- sum to 1.0), \mono{description} (what the judge evaluates --- be specific and measurable).
 
-Tasks provide \mono{objective} (the writing prompt) and \mono{expected} (a reference report the judge compares against). The LLM judge scores each criterion 1--5, scores are weighted and normalized.
+Tasks provide \mono{objective} (the writing prompt) and \mono{expected} (a reference report the judge compares against). The judge assigns a gap score (0--5) per AB/BA comparison; the two gaps combine into a per-criterion score ($-10$\ldots$+10$), weighted and normalized.
 
 \sectionheader{INSTRUCTION FOLLOWING --- EXAMPLE}
 
