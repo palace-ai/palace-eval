@@ -11,7 +11,8 @@ The model answers a question. An LLM judge compares against `expected`.
 {
   "name": "MyQA-Bench",
   "task_type": "QA",
-  "category": "General Knowledge",
+  "category": "Knowledge",
+  "subcategory": "General Knowledge",
   "input_modalities": ["text"],
   "output_modalities": ["text"]
 }
@@ -46,7 +47,8 @@ The model assigns one or more labels from predefined classes. Verification is ex
 {
   "name": "SafetyClassifier",
   "task_type": "Classification",
-  "category": "Safety",
+  "category": "Trust",
+  "subcategory": "Text Safety",
   "task_type_fields": {
     "labels": [
       {
@@ -91,7 +93,8 @@ The model generates a report/essay. An LLM judge scores on weighted criteria dim
 {
   "name": "ResearchReports",
   "task_type": "Criteria Evaluation",
-  "category": "Deep Research"
+  "category": "Skills",
+  "subcategory": "Web Research"
 }
 ```
 
@@ -127,7 +130,7 @@ The model generates a report/essay. An LLM judge scores on weighted criteria dim
 ]
 ```
 
-**How verification works**: The LLM judge scores the model's report on each criterion (1-5 scale), using the `expected` reference report for comparison. Scores are weighted and normalized.
+**How verification works**: The LLM judge assigns a gap score (0-5) per AB/BA comparison; the two gaps combine into a per-criterion score in the range −10…+10, weighted and normalized.
 
 ---
 
@@ -140,7 +143,8 @@ The model must follow specific format/content constraints. Verification is progr
 {
   "name": "FormatCompliance",
   "task_type": "Instruction Following",
-  "category": "Instruction Following",
+  "category": "Skills",
+  "subcategory": "Instruction Following",
   "input_modalities": ["text"],
   "output_modalities": ["text"]
 }
@@ -186,7 +190,8 @@ An LLM agent acts inside a sandboxed container. A custom `verify.py` script chec
 {
   "name": "CodeFixer",
   "task_type": "Agentic",
-  "category": "Code Generation",
+  "category": "Skills",
+  "subcategory": "Software Engineering",
   "input_modalities": ["text"],
   "output_modalities": ["text"]
 }
@@ -197,9 +202,11 @@ Note: Runtime configuration is in `environment/spec.json`, not `info.json`.
 ### environment/spec.json
 ```json
 {
-  "image": "python:3.11-slim",
-  "tools": ["bash", "read", "write", "edit", "grep", "glob", "ls"],
-  "resources": {"memory": "4g", "cpus": 2.0, "network": false}
+  "machines": {"agent": {
+    "image": "python:3.11-slim",
+    "resources": {"memory": "4g", "cpus": 2}
+  }},
+  "tools": ["bash", "read", "write", "edit", "grep", "glob", "ls"]
 }
 ```
 

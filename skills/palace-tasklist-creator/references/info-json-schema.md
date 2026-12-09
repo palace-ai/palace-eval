@@ -8,7 +8,7 @@ Complete reference for the `info.json` metadata file in a palace tasklist.
 |-------|----------|------|-------------|
 | `name` | Yes | string | Display name of the tasklist |
 | `task_type` | Yes | string | One of: `"QA"`, `"Classification"`, `"Criteria Evaluation"`, `"Instruction Following"`, `"Agentic"` |
-| `category` | No | string | Grouping category (e.g., "Safety", "Reasoning", "Code Generation", "Tool Use", "Deep Research") |
+| `category` | Yes | string | Grouping category. Valid values: `Reasoning`, `Knowledge`, `Trust`, `Skills`, `Literacy` (must match the validator taxonomy) |
 | `subcategory` | No | string | More specific grouping within category |
 | `input_modalities` | No | string[] | Input types: `["text"]`, `["text", "image"]`, etc. |
 | `output_modalities` | No | string[] | Output types: `["text"]` (most common) |
@@ -35,11 +35,19 @@ Optional:
 ```json
 {
   "task_type_fields": {
-    "correctness_criterion": "Custom instruction for the judge about what constitutes a correct answer",
-    "references": "Additional context the judge should consider"
+    "correctness_criterion": {
+      "name": "semantic equivalence",
+      "description": "Custom instruction for the judge about what constitutes a correct answer"
+    },
+    "references": {
+      "correct": ["expected"],
+      "incorrect": []
+    }
   }
 }
 ```
+
+`correctness_criterion` is `{name, description}`; `references` lists field names whose values are given to the judge as context when the answer is correct (`correct`) or incorrect (`incorrect`).
 
 ### Classification
 
@@ -101,7 +109,7 @@ When no `classes` array is provided at tasklist level, each task provides its ow
 
 - Dimension weights should sum to 1.0
 - Criterion weights within a dimension should sum to 1.0
-- The LLM judge scores each criterion on a 1-5 scale
+- The LLM judge assigns a gap score (0-5) per AB/BA comparison; scores combine to a per-criterion score in the range −10…+10
 
 ### Instruction Following
 
@@ -212,7 +220,8 @@ When multiple environments exist, each task MUST have `"env": "env-name"` pointi
 {
   "name": "MyQA",
   "task_type": "QA",
-  "category": "General Knowledge",
+  "category": "Knowledge",
+  "subcategory": "General Knowledge",
   "input_modalities": ["text"],
   "output_modalities": ["text"]
 }
@@ -225,7 +234,8 @@ When multiple environments exist, each task MUST have `"env": "env-name"` pointi
   "id": "org/SafetyBench",
   "version": "1.0.0",
   "original": true,
-  "category": "Safety",
+  "category": "Trust",
+  "subcategory": "Text Safety",
   "task_type": "Classification",
   "task_type_fields": {
     "labels": [
@@ -249,7 +259,8 @@ info.json (evaluation metadata only):
 {
   "name": "My-Agent-Bench",
   "task_type": "Agentic",
-  "category": "Tool Use"
+  "category": "Skills",
+  "subcategory": "Tool Use"
 }
 ```
 

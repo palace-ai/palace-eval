@@ -147,4 +147,3 @@ See [Model Adapters](model-adapters.md) for the full adapter reference.
 - [Understanding Results](../concepts/evaluation-pipeline.md#output-format) — How to interpret evaluation output
 - [Model Adapters](model-adapters.md) — Configure I/O transformations for specialized models
 - [Creating Benchmarks](../getting-started/first-benchmark.md) — Build your own benchmark
-hmark.md) — Build your own benchmark

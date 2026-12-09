@@ -4,7 +4,7 @@ This page explains the different ways PALACE verifies model outputs and when to 
 
 ## Overview
 
-PALACE supports three verification methods, each suited to different evaluation scenarios:
+PALACE supports five verification methods, each suited to different evaluation scenarios:
 
 | Method | Task Type | Speed | Flexibility |
 |--------|-----------|-------|-------------|

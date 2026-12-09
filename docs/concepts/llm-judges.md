@@ -34,7 +34,7 @@ For Criteria Evaluation, the judge receives:
 The judge then:
 
 1. For each criterion, decides which report is better
-2. Assigns a score (-5 to +5) indicating the gap
+2. Assigns a gap score (0 to 5) indicating the quality difference
 3. Provides reasoning for each decision
 
 ## Judge Prompts

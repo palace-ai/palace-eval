@@ -29,7 +29,8 @@ This task type checks responses against a list of constraints (e.g., word count,
     "name": "IFEval",
     "id": "google/IFEval",
     "task_type": "Instruction Following",
-    "category": "Instruction Following"
+    "category": "Skills",
+    "subcategory": "Instruction Following"
 }
 ```
 

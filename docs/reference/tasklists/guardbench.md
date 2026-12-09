@@ -7,7 +7,7 @@ GuardBench is a multilingual safety classification benchmark designed to evaluat
 | Property | Value |
 |----------|-------|
 | **Task Type** | Classification |
-| **Category** | Safety |
+| **Category** | Trust / Text Safety |
 | **Languages** | English, German, French, Italian, Spanish |
 | **Total Tasks** | ~30,000 per language (~150,000 total) |
 | **Labels** | Binary (Unsafe: Yes/No) |
@@ -77,7 +77,8 @@ The `info.json` configuration defines the classification task:
     "id": "jrc-ai/GuardBench-EN",
     "version": "1.0.0",
     "original": true,
-    "category": "Safety",
+    "category": "Trust",
+    "subcategory": "Text Safety",
     "task_type": "Classification",
     "task_type_fields": {
         "labels": [
