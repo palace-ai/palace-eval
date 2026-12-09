@@ -192,16 +192,16 @@ populate databases, or configure the environment.
 """
 
 
-def seed(args: dict | None, env) -> None:
+async def seed(seed_args, container):
     """Seed the environment for a task.
 
     Args:
-        args: The task's seed_args from tasks.json (can be None)
-        env: Vivarium environment with exec/read/write methods
+        seed_args: dict from the task's "seed_args" field in tasks.json
+        container: Container object with async exec/read/write methods
     """
     # Example: create initial files
-    # if args and "initial_content" in args:
-    #     env.write("/workspace/input.txt", args["initial_content"])
+    # if seed_args and "initial_content" in seed_args:
+    #     await container.write("/workspace/input.txt", seed_args["initial_content"].encode())
     pass
 '''
         (env_dir / "seed.py").write_text(seed_content)
@@ -214,26 +214,30 @@ state and return whether the task succeeded.
 """
 
 
-def verify(expected: dict, answer: str, env) -> bool | dict:
+async def verify(expected_outcome, agent_answer, ctx):
     """Verify the task outcome.
 
     Args:
-        expected: The task's expected_outcome from tasks.json
-        answer: The agent's final response
-        env: Vivarium environment to inspect final state
+        expected_outcome: dict from the task's "expected_outcome" field in tasks.json
+        agent_answer: str — the agent's final text response (often empty for agentic tasks)
+        ctx: Container object with async exec/read/write methods
 
     Returns:
-        bool: True if correct, False otherwise
-        dict: {"is_correct": bool, "reasoning": str, "metrics": dict}
+        dict with:
+            is_correct: bool — whether the task was completed successfully
+            reasoning: str — explanation of the verdict
+            metrics: dict — optional numeric metrics
     """
     # Example: check if expected file exists with correct content
     # try:
-    #     actual = env.read(expected["file_path"])
-    #     return actual.strip() == expected["content"].strip()
+    #     actual = (await ctx.read(expected_outcome["file_path"])).decode()
+    #     if actual.strip() == expected_outcome["content"].strip():
+    #         return {"is_correct": True, "reasoning": "Content matches"}
+    #     return {"is_correct": False, "reasoning": "Content mismatch"}
     # except Exception as e:
     #     return {"is_correct": False, "reasoning": f"File not found: {e}"}
 
-    return True  # Replace with actual verification logic
+    return {"is_correct": True, "reasoning": "Replace with actual verification logic"}
 '''
         (env_dir / "verify.py").write_text(verify_content)
 
