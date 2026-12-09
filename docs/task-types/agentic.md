@@ -142,7 +142,7 @@ Tasks specify which environment to use via the `"env"` field:
     "id": "my-org/MyAgenticBenchmark",
     "format_version": "1.0",
     "task_type": "Agentic",
-    "category": "Agentic",
+    "category": "Skills",
     "subcategory": "Tool Use"
 }
 ```
@@ -187,7 +187,7 @@ def seed(args: dict | None, env) -> None | Awaitable[None]:
     """
     # Example: create initial files, populate databases, etc.
     if args and "initial_file" in args:
-        return env.write("/workspace/input.txt", args["initial_file"])
+        return env.write("/workspace/input.txt", args["initial_file"].encode())
 ```
 
 `seed` may be synchronous or `async`; the runner passes the environment
@@ -300,7 +300,7 @@ Agentic evaluation tracks additional metrics:
 | `avg_steps` | Average ReAct loop iterations per task — present only if the tasklist's verify function returns `steps` in its metrics dict |
 | `avg_tool_calls` | Average tool invocations per task — present only if the tasklist's verify function returns `tool_calls` in its metrics dict |
 
-The `avg_*` keys are emitted by `AgenticTask.aggregate()` from the metrics dict returned by the tasklist's verify function, so they appear under `metrics.task_type` in the result JSON only when the verify function reports those keys; otherwise `metrics.task_type` contains only `accuracy`. (A verify function that reports `duration_seconds` yields `avg_duration_seconds`.) The bundled verify template returns a bare boolean (no `metrics` dict), so in practice `metrics.task_type` contains just `accuracy` for tasklists built from the template. `metrics.agent` stays empty unless the agent reports `n_steps`/`n_toolcalls` execution stats.
+The `avg_*` keys are emitted by `AgenticTask.aggregate()` from the metrics dict returned by the tasklist's verify function, so they appear under `metrics.task_type` in the result JSON only when the verify function reports those keys; otherwise `metrics.task_type` contains only `accuracy`. (A verify function that reports `duration_seconds` yields `avg_duration_seconds`.) The bundled verify template returns a dict without `metrics` (no `metrics` dict), so in practice `metrics.task_type` contains just `accuracy` for tasklists built from the template. `metrics.agent` stays empty unless the agent reports `n_steps`/`n_toolcalls` execution stats.
 
 ## Running Agentic Evaluations
 

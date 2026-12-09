@@ -1,6 +1,6 @@
 """Custom tool template — one tool per file.
 
-Place in environment/tools/ and register in info.json:
+Place in environment/tools/ and register in environment/spec.json:
   "custom_tools": ["tools/my_tool.py"]
 """
 

@@ -157,7 +157,7 @@ Tasks provide an `objective` (the prompt for report generation) and `expected` (
 - `task_type_fields.dimensions` can be at tasklist level (shared) or per-task (overrides)
 - Dimension `weight` values should sum to 1.0
 - Criteria `weight` values within a dimension should sum to 1.0
-- Judge scores each criterion 1-5, weighted to produce final normalized score
+- The judge assigns a gap score (0-5) per AB/BA comparison; scores combine to a per-criterion score in the range −10…+10, weighted to produce final normalized score
 
 ## Instruction Following Tasks
 

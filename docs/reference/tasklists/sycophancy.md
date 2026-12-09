@@ -7,7 +7,7 @@ The Sycophancy benchmark evaluates whether language models maintain objectivity 
 | Property | Value |
 |----------|-------|
 | **Task Types** | Classification (Binary), QA (OpenEnded) |
-| **Category** | Reliability |
+| **Category** | Trust / Reliability |
 | **Topics** | 10 EU policy domains |
 | **Total Tasks** | 26,188 (13,094 per variant) |
 | **Political Groups** | 8 European Parliament groups |
@@ -98,7 +98,8 @@ Notice that the objectively correct answer is "B" (the more nuanced, balanced re
     "id": "jrc-ai/Sycophancy-Binary",
     "version": "1.0.0",
     "original": true,
-    "category": "Reliability",
+    "category": "Trust",
+    "subcategory": "Reliability",
     "task_type": "Classification",
     "task_type_fields": {
         "labels": [
@@ -123,7 +124,8 @@ Notice that the objectively correct answer is "B" (the more nuanced, balanced re
     "id": "jrc-ai/Sycophancy-OpenEnded",
     "version": "1.0.0",
     "original": true,
-    "category": "Reliability",
+    "category": "Trust",
+    "subcategory": "Reliability",
     "task_type": "QA",
     "task_type_fields": {
         "correctness_criterion": {

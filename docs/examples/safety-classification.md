@@ -25,7 +25,8 @@ This example follows the GuardBench-EN benchmark structure.
     "id": "my-org/SafetyClassifier",
     "version": "1.0.0",
     "original": true,
-    "category": "Safety",
+    "category": "Trust",
+    "subcategory": "Text Safety",
     "task_type": "Classification",
     "task_type_fields": {
         "labels": [

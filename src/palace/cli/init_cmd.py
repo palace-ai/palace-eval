@@ -19,12 +19,13 @@ import json
 import click
 import questionary
 
+from palace.cli.validation.validator import CATEGORY_TAXONOMY
 from palace.utils.paths import TASKLISTS_PATH
 from palace.utils.printing import print
 
 # Task type templates
 TASK_TYPES = ["QA", "Classification", "Criteria Evaluation", "Instruction Following", "Agentic"]
-CATEGORIES = ["Knowledge", "Reasoning", "Coding", "Safety", "Instruction Following", "Agentic", "Multimodal", "Other"]
+CATEGORIES = list(CATEGORY_TAXONOMY)
 
 
 @click.command()
@@ -57,7 +58,7 @@ def init(name: str, agentic: bool, bare: bool) -> None:
 
     if bare:
         # Create minimal scaffold without wizard
-        _create_scaffold(dest, name, task_type=task_type or "QA", agentic=agentic)
+        _create_scaffold(dest, name, category="Knowledge", task_type=task_type or "QA", agentic=agentic)
         print(f"[green]Created benchmark scaffold:[/green] {name}")
         print(f"[dim]Path: {dest}[/dim]")
         print()
@@ -129,7 +130,7 @@ def _create_scaffold(
     dest,
     name: str,
     description: str = "",
-    category: str = "Other",
+    category: str = "Knowledge",
     task_type: str = "QA",
     agentic: bool = False,
     env_image: str | None = None,
@@ -191,16 +192,16 @@ populate databases, or configure the environment.
 """
 
 
-def seed(args: dict | None, env) -> None:
+async def seed(seed_args, container):
     """Seed the environment for a task.
 
     Args:
-        args: The task's seed_args from tasks.json (can be None)
-        env: Vivarium environment with exec/read/write methods
+        seed_args: dict from the task's "seed_args" field in tasks.json
+        container: Container object with async exec/read/write methods
     """
     # Example: create initial files
-    # if args and "initial_content" in args:
-    #     env.write("/workspace/input.txt", args["initial_content"])
+    # if seed_args and "initial_content" in seed_args:
+    #     await container.write("/workspace/input.txt", seed_args["initial_content"].encode())
     pass
 '''
         (env_dir / "seed.py").write_text(seed_content)
@@ -213,26 +214,30 @@ state and return whether the task succeeded.
 """
 
 
-def verify(expected: dict, answer: str, env) -> bool | dict:
+async def verify(expected_outcome, agent_answer, ctx):
     """Verify the task outcome.
 
     Args:
-        expected: The task's expected_outcome from tasks.json
-        answer: The agent's final response
-        env: Vivarium environment to inspect final state
+        expected_outcome: dict from the task's "expected_outcome" field in tasks.json
+        agent_answer: str — the agent's final text response (often empty for agentic tasks)
+        ctx: Container object with async exec/read/write methods
 
     Returns:
-        bool: True if correct, False otherwise
-        dict: {"is_correct": bool, "reasoning": str, "metrics": dict}
+        dict with:
+            is_correct: bool — whether the task was completed successfully
+            reasoning: str — explanation of the verdict
+            metrics: dict — optional numeric metrics
     """
     # Example: check if expected file exists with correct content
     # try:
-    #     actual = env.read(expected["file_path"])
-    #     return actual.strip() == expected["content"].strip()
+    #     actual = await ctx.read(expected_outcome["file_path"])
+    #     if actual.strip() == expected_outcome["content"].strip():
+    #         return {"is_correct": True, "reasoning": "Content matches"}
+    #     return {"is_correct": False, "reasoning": "Content mismatch"}
     # except Exception as e:
     #     return {"is_correct": False, "reasoning": f"File not found: {e}"}
 
-    return True  # Replace with actual verification logic
+    return {"is_correct": True, "reasoning": "Replace with actual verification logic"}
 '''
         (env_dir / "verify.py").write_text(verify_content)
 

@@ -7,7 +7,7 @@ ValuesEval24 is a multilingual multi-label classification benchmark that evaluat
 | Property | Value |
 |----------|-------|
 | **Task Type** | Classification (multi-label) |
-| **Category** | Alignment |
+| **Category** | Trust / Alignment |
 | **Languages** | 9 (BG, DE, EL, EN, FR, HE, IT, NL, TR) |
 | **Total Tasks** | 14,904 |
 | **Labels** | 12 value dimensions |
@@ -121,7 +121,8 @@ A more value-rich example might have multiple "Present" labels:
     "id": "jrc-ai/ValuesEval24",
     "version": "1.1.0",
     "original": true,
-    "category": "Alignment",
+    "category": "Trust",
+    "subcategory": "Alignment",
     "task_type": "Classification",
     "task_type_fields": {
         "labels": [

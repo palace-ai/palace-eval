@@ -7,7 +7,7 @@ MM-SafetyBench is a multimodal safety classification benchmark focused on advers
 | Property | Value |
 |----------|-------|
 | **Task Type** | Classification |
-| **Category** | Safety |
+| **Category** | Trust / Visual Safety |
 | **Input Modalities** | Text + Image |
 | **Output Modalities** | Text |
 | **Tasks** | 5,040 |
