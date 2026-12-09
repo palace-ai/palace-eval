@@ -48,6 +48,8 @@ Always present regardless of task type.
 | `evaluated_count` | int | Tasks that received a real answer from the agent |
 | `correct_count` | int | Tasks that passed verification |
 | `skipped_count` | int | Tasks excluded from accuracy due to infrastructure failures |
+| `error_count` | int | Tasks that failed with infrastructure/agent errors (excluded from accuracy) |
+| `unsupported_count` | int | Tasks skipped due to model capability limitations (excluded unless `penalize_unsupported`) |
 | `accuracy` | float | `correct_count / evaluated_count` (0.0 to 1.0). Skipped tasks are excluded from the denominator. |
 
 ### Task-Type Metrics (`task_type`)
