@@ -48,7 +48,8 @@ Every PALACE tasklist requires an `info.json` file that defines metadata and eva
     "format_version": "1.0",
     "version": "1.0.0",
     "original": true,
-    "category": "Safety",
+    "category": "Trust",
+    "subcategory": "Text Safety",
     "input_modalities": ["text"],
     "output_modalities": ["text"],
     "task_type": "Classification",
@@ -108,10 +109,10 @@ Semantic version string (major.minor.patch).
 Grouping category for organization.
 
 ```json
-{"category": "Safety"}
+{"category": "Trust", "subcategory": "Text Safety"}
 ```
 
-Common categories: Safety, Knowledge, Reliability, Agentic, Deep Research
+Valid categories: Reasoning, Knowledge, Trust, Skills, Literacy
 
 ### input_modalities
 

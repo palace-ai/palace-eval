@@ -45,7 +45,7 @@ Your `info.json` must include:
 | `id` | HuggingFace dataset ID (username/name format) |
 | `version` | Semantic version (major.minor.patch) |
 | `category` | Grouping category |
-| `task_type` | One of: QA, Classification, Criteria Evaluation |
+| `task_type` | One of: QA, Classification, Criteria Evaluation, Instruction Following, Agentic |
 
 ## Step 2: Authenticate with HuggingFace
 
@@ -78,7 +78,6 @@ from huggingface_hub import HfApi
 
 api = HfApi()
 
-# HfApi does not expand "~", so resolve the tasklist path explicitly.
 tasklist_dir = Path("~/.cache/palace/tasklists/MyBenchmark").expanduser()
 
 # Upload info.json
