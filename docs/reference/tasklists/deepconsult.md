@@ -131,7 +131,7 @@ palace run DeepConsult -m gpt-4o -l 5
 
 ### Metrics
 
-- **Win rate**: Percentage of reports judged better than or equal to reference
+- **Win rate**: Percentage of reports judged strictly better than the reference (ties do not count)
 - **Average score**: Mean normalized score across all tasks
 - **Per-criterion breakdown**: Performance on individual quality dimensions
 

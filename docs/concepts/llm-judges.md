@@ -202,7 +202,7 @@ Criteria Evaluation runs comparisons twice:
 1. First run: Generated = A, Reference = B
 2. Second run: Generated = B, Reference = A
 
-Scores are averaged to reduce position bias (tendency to prefer A or B).
+Scores are combined as a sign-weighted sum to reduce position bias (tendency to prefer A or B): each gap is counted positively when the generated report wins that ordering and negatively otherwise.
 
 ### Batched Evaluation
 

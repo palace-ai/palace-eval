@@ -11,16 +11,16 @@ Every PALACE tasklist requires an `info.json` file that defines metadata and eva
 | Field | Type | Description |
 |-------|------|-------------|
 | `name` | string | Display name for the tasklist |
-| `id` | string | Unique identifier (typically `org/name` format) |
+| `category` | string | Grouping category (must match the [category taxonomy](#category)) |
 | `task_type` | string | One of: `"QA"`, `"Classification"`, `"Criteria Evaluation"`, `"Instruction Following"`, `"Agentic"` |
 
 ## Optional Fields
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
+| `id` | string | `""` | Unique identifier (typically `org/name` format). Used to identify the tasklist when publishing to HuggingFace; not enforced by PALACE. |
 | `format_version` | string | `"1.0"` | PALACE format version (for forward compatibility) |
 | `version` | string | `"1.0.0"` | Benchmark/tasklist version (semantic versioning) |
-| `category` | string | `""` | Grouping category |
 | `original` | boolean | `false` | `true` for custom-built PALACE tasklists, `false` for auto-converted public benchmarks |
 | `task_type_fields` | object | `{}` | Task-type-specific configuration |
 | `input_modalities` | array | `["text"]` | Input data types in tasks: `"text"`, `"image"`, `"video"`, `"audio"`. Auto-detected by `palace download` from task attachments. |
@@ -33,7 +33,7 @@ Every PALACE tasklist requires an `info.json` file that defines metadata and eva
 ```json
 {
     "name": "MyBenchmark",
-    "id": "my-org/MyBenchmark",
+    "category": "Knowledge",
     "task_type": "QA",
     "original": true
 }
