@@ -146,15 +146,26 @@ palace run EuropeanCapitals -m gpt-4o
 You'll see output like:
 
 ```
-Running EuropeanCapitals (5 tasks)
-[1/5] capitals_001 ✓
-[2/5] capitals_002 ✓
-[3/5] capitals_003 ✓
-[4/5] capitals_004 ✓
-[5/5] capitals_005 ✓
+Evaluating (run 1/1)
+🤖 agent  gpt-4o
+📜 on tasklist EuropeanCapitals
+⚖️  judge gpt-4o
 
-Accuracy: 5/5 (100.0%)
-Results saved to ~/.cache/palace/results/eval.jsonl
+[1/5] capitals_001: ✓ (1.2s)
+[2/5] capitals_002: ✓ (1.1s)
+[3/5] capitals_003: ✓ (1.3s)
+[4/5] capitals_004: ✓ (1.0s)
+[5/5] capitals_005: ✓ (1.2s)
+
+╭─ Evaluation Report ─────────────────────────╮
+│                                             │
+│  🤖 gpt-4o on 📜 EuropeanCapitals           │
+│                                             │
+│  📊 5 correct (100% accuracy)               │
+│                                             │
+╰─────────────────────────────────────────────╯
+
+Results saved to ~/.cache/palace/results/EuropeanCapitals.jsonl
 ```
 
 ## Step 7: Interpret the Results

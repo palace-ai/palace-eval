@@ -54,7 +54,7 @@ Each task includes:
 - **expected**: The correct answer
 - **references**: Verbatim quotes from source documents supporting the answer
 - **attachments**: List of PDF files required to answer the question
-- **topic**: The common topic the question is based on
+- **topic**: The common topic the question is based on (carried verbatim in the task's `custom_fields`; not used by evaluation)
 - **difficulty**: Number of documents required (1, 2, or 3)
 
 ```json
@@ -167,10 +167,13 @@ palace run DocRetrieval-ai -m gpt-4o -l 20
 ### Metrics
 
 - **Accuracy**: Percentage of questions answered correctly
-- **Per-difficulty breakdown**: Performance by number of required documents
-- **Retrieval success rate**: How often the agent found the right documents
+
+PALACE reports a single `accuracy` figure for this tasklist; it does not
+compute per-difficulty breakdowns or retrieval-specific metrics.
 
 ### What to Look For
+
+Suggested manual analyses of the JSONL report:
 
 - **Multi-document performance**: Does accuracy drop as more documents are required?
 - **Retrieval patterns**: Is the agent finding the right documents?

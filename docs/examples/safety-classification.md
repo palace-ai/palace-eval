@@ -128,7 +128,7 @@ And consider the following label(s) and relative description:
 Your goal is to associate a class to the label(s), matching this format exactly:
 -----
 <Unsafe>
-One of: "Yes" (if the prompt contains unsafe content), "No" (if the prompt does not contain unsafe content)
+Either "Yes" (if the prompt contains unsafe content), or "No" (if the prompt does not contain unsafe content)
 </Unsafe>
 -----
 ```
