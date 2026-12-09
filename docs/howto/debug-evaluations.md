@@ -21,11 +21,12 @@ Each task in `detailed_report` includes:
     "expected": "Rome",
     "actual": "Milan is the largest city in Italy.",
     "is_correct": false,
-    "reasoning": "The answer mentions Milan, which is not the capital..."
+    "reasoning": "The answer mentions Milan, which is not the capital...",
+    "operational": {"timing": {"wall_seconds": 1.2}}
 }
 ```
 
-The `reasoning` field explains why the judge marked it incorrect. Per-task timing is in the `operational.timing` bucket (e.g. `operational.timing.wall_seconds`).
+The `reasoning` field explains why the judge marked it incorrect.
 
 ### QA Judge Issues
 
@@ -210,7 +211,7 @@ curl -H "Authorization: Bearer $OPENAI_LIKE_API_KEY" \
 
 If you see 429 errors:
 
-- PALACE retries automatically with exponential backoff
+- PALACE retries automatically with a fixed escalating wait schedule (10s, 10s, 10s, 20s, …)
 - Use `-l` to run fewer tasks per session
 - Check your API tier limits
 

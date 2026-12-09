@@ -20,9 +20,9 @@ Comprehensive documentation for the official benchmark tasklists developed by th
 
 ### [Public Benchmarks](public-benchmarks.md)
 
-Public HuggingFace benchmarks supported by `palace download`:
+Public HuggingFace benchmarks supported by `palace download`.
 
-- BABILong (32k/128k), CURIE-protein, HotpotQA, GAIA, SimpleQA, SimpleQA-Verified, AssistantBench, Humanity's Last Exam, VLSBench
+See [Public Benchmarks](public-benchmarks.md) for the full list of supported benchmarks.
 
 ## Specifications
 

@@ -24,7 +24,7 @@ Each line represents a complete evaluation run containing all task results.
 
 ## Metrics Object
 
-The `metrics` object is organized into three sections: run-level counters at the top, task-type-specific metrics under `task_type`, and agent execution metrics under `agent`.
+The `metrics` object is organized into three sections: run-level counters at the top, task-type-specific metrics under `task_type`, and agent execution metrics under `agent`. The `agent` section is empty in all current runs (see [Agent Execution Metrics](#agent-execution-metrics-agent) below).
 
 ```json
 {
@@ -125,21 +125,23 @@ Present when evaluating Instruction Following tasklists (e.g., IFEval).
 
 ### Agent Execution Metrics (`agent`)
 
-Present when the agent produces execution statistics (agentic evaluation via Vivarium). These metrics are nested under the `agent` key.
+The `agent` object is **empty in all current runs**, for every agent type — including `VivariumAgent`.
 
-For `APIAgent` and `MCPAgent`, the `agent` object is empty (no execution stats available).
+These metrics are computed by `compute_agent_metrics()` only when report entries carry `n_steps` / `n_toolcalls` execution stats, and no agent currently emits keys with those names (`VivariumAgent` reports `steps` / `tool_calls`, which are copied to the report entry root under those names — a different key set). The table below documents the metric names that would be emitted if a future agent produced such stats; it does **not** describe current output.
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `agent.pass@{k}s` | float | Fraction of tasks passed within k steps (k = 1, 3, 6, 10) |
-| `agent.pass@{k}tc` | float | Fraction of tasks passed within k tool calls (k = 1, 3, 6, 10) |
-| `agent.avg_n_steps` | float | Average steps per task |
-| `agent.avg_n_steps_passed` | float | Average steps for passed tasks |
-| `agent.avg_n_steps_failed` | float | Average steps for failed tasks |
-| `agent.avg_n_toolcalls` | float | Average tool calls per task |
-| `agent.avg_n_toolcalls_passed` | float | Average tool calls for passed tasks |
-| `agent.avg_n_toolcalls_failed` | float | Average tool calls for failed tasks |
-| `agent.tool_hallucination_rate` | float | Fraction of tool calls that targeted non-existent tools |
+Agentic runs report step and tool-call aggregates instead under `metrics.task_type` (`avg_steps`, `avg_tool_calls`) — see [Agentic](../task-types/agentic.md#metrics).
+
+| Field | Condition | Type | Description |
+|-------|-----------|------|-------------|
+| `agent.pass@{k}s` | report entries carry `n_steps` | float | Fraction of tasks passed within k steps (k = 1, 3, 6, 10) |
+| `agent.pass@{k}tc` | report entries carry `n_toolcalls` | float | Fraction of tasks passed within k tool calls (k = 1, 3, 6, 10) |
+| `agent.avg_n_steps` | report entries carry `n_steps` | float | Average steps per task |
+| `agent.avg_n_steps_passed` | report entries carry `n_steps` | float | Average steps for passed tasks |
+| `agent.avg_n_steps_failed` | report entries carry `n_steps` | float | Average steps for failed tasks |
+| `agent.avg_n_toolcalls` | report entries carry `n_toolcalls` | float | Average tool calls per task |
+| `agent.avg_n_toolcalls_passed` | report entries carry `n_toolcalls` | float | Average tool calls for passed tasks |
+| `agent.avg_n_toolcalls_failed` | report entries carry `n_toolcalls` | float | Average tool calls for failed tasks |
+| `agent.tool_hallucination_rate` | report entries carry `n_toolcalls` | float | Fraction of tool calls that targeted non-existent tools |
 
 ## Per-Task Fields (`detailed_report`)
 
@@ -311,8 +313,8 @@ When `is_skipped` is `true`, `skip_reason` contains one of these values:
 |-------|-------------|
 | `no_response` | The agent did not produce a response. This covers convergence failures and API timeouts after all retries. Note: an agent run that *completes* without emitting final text is not skipped — it is verified with an empty answer (see "Empty answers" below). |
 | `agent_error` | The agent raised an unexpected exception during execution. |
-| `verification_error` | The verification pipeline failed — for example, the judge could not parse its own output after multiple retries, or returned an invalid judgement value. |
-| `unsupported_attachment` | The task has an attachment that is neither text nor a recognized image format. |
+| `unsupported_attachment` | Produced by MCP agents, which currently reject any task carrying attachments (image support pending MCP SDK). API agents instead run the task without the unsupported part. |
+| `missing_attachment` | The attachment file referenced by the task could not be found in the task files directories. Fails before the agent runs, for both API and MCP agents. |
 | `custom_verificator_error` | The task's custom verification function raised an exception. |
 | `task_error` | An infrastructure exception escaped a lifecycle stage outside the agent run itself (setup, seed, verification, or teardown). These stages retry transient failures first; the reason records the last error (e.g. `task_error: ReadTimeout`). |
 | `verify_infra_error` | Verification failed on a transient infrastructure error after retries were exhausted — the task could not be graded, so it is excluded from scores rather than marked incorrect. |

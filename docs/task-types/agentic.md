@@ -278,15 +278,10 @@ Agentic evaluation tracks additional metrics:
 | Metric | Description |
 |--------|-------------|
 | `accuracy` | Fraction of tasks passed |
-| `avg_n_steps` | Average ReAct loop iterations per task |
-| `avg_n_toolcalls` | Average tool invocations per task |
-| `avg_n_steps_passed` / `avg_n_steps_failed` | Average steps for passed / failed tasks |
-| `avg_n_toolcalls_passed` / `avg_n_toolcalls_failed` | Average tool calls for passed / failed tasks |
-| `pass@{k}s` | Fraction of tasks passed within k steps (k = 1, 3, 6, 10) |
-| `pass@{k}tc` | Fraction of tasks passed within k tool calls (k = 1, 3, 6, 10) |
-| `tool_hallucination_rate` | Fraction of tool calls that targeted non-existent tools |
+| `avg_steps` | Average ReAct loop iterations per task — present only if the tasklist's verify function returns `steps` in its metrics dict |
+| `avg_tool_calls` | Average tool invocations per task — present only if the tasklist's verify function returns `tool_calls` in its metrics dict |
 
-Wall-clock timing per task is available in the `operational.timing` bucket (see the [metrics reference](../reference/metrics.md)).
+The `avg_*` keys are emitted by `AgenticTask.aggregate()` from the metrics dict returned by the tasklist's verify function, so they appear under `metrics.task_type` in the result JSON only when the verify function reports those keys; otherwise `metrics.task_type` contains only `accuracy`. (A verify function that reports `duration_seconds` yields `avg_duration_seconds`.) The bundled verify template returns a bare boolean (no `metrics` dict), so in practice `metrics.task_type` contains just `accuracy` for tasklists built from the template. `metrics.agent` stays empty unless the agent reports `n_steps`/`n_toolcalls` execution stats.
 
 ## Running Agentic Evaluations
 
@@ -311,9 +306,7 @@ PALACE supports several agentic benchmarks:
 | SWE-bench | Real GitHub issue resolution in Python repositories |
 | CyBench | Capture-the-flag security challenges |
 
-These benchmarks are not currently distributable with palace-eval: they are not
-available through the public `palace download` recipe registry, and their conversion
-scripts are no longer bundled.
+These are not available via `palace download` — the conversion scripts that generated them were removed from the repository. They are distributed through the [JRC AI HuggingFace organisation](https://huggingface.co/jrc-ai); if a tasklist is not yet available for download, ask the maintainers for access.
 
 ## Common Patterns
 

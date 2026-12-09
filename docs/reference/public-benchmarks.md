@@ -8,16 +8,13 @@ The following public benchmarks can be downloaded with `palace download`:
 
 | Benchmark | HuggingFace ID | Category | Task Type | Modality |
 |-----------|----------------|----------|-----------|----------|
-| BABILong-32k | `RMT-team/babilong` | Long Context | QA | Text |
-| BABILong-128k | `RMT-team/babilong` | Long Context | QA | Text |
-| CURIE-protein | `nhop/curie` | Expert Reasoning | QA | Text |
+| BABILong | `RMT-team/babilong` | Long Context | QA | Text |
+| LongBench v2 | `zai-org/LongBench-v2` | Long Context | Classification | Text |
 | HotpotQA | `hotpotqa/hotpot_qa` | Agentic | QA | Text |
 | GAIA | `gaia-benchmark/GAIA` | Agentic | QA | Text+Files |
 | SimpleQA | `basicv8vc/SimpleQA` | General Knowledge | QA | Text |
-| SimpleQA-Verified | `google/simpleqa-verified` | General Knowledge | QA | Text |
 | AssistantBench | `AssistantBench/AssistantBench` | Agentic | QA | Text |
 | Humanity's Last Exam | `cais/hle` | Expert Reasoning | QA | Text+Image |
-| VLSBench | `Foreshhh/vlsbench` | Safety | Classification | Text+Image |
 | MMLU-Pro | `TIGER-Lab/MMLU-Pro` | General Knowledge | Classification | Text |
 | MMLU | `cais/mmlu` | General Knowledge | Classification | Text |
 | SuperGPQA | `m-a-p/SuperGPQA` | Expert Reasoning | Classification | Text |
@@ -66,21 +63,22 @@ palace download --all --skip-existing
 
 ### QA Benchmarks
 
-#### BABILong (32k / 128k)
+#### BABILong
 
 Long-context reasoning benchmark with 5 question types (qa1-qa5). Tests ability to find relevant information in long documents.
 
 - **Source**: [RMT-team/babilong](https://huggingface.co/datasets/RMT-team/babilong)
-- **Attachments**: Inline text documents (32k or 128k tokens)
+- **Configs**: context lengths from 4k to 128k tokens (grouped by config)
+- **Attachments**: Inline text documents
 - **Verification**: LLM judge (semantic equivalence)
 
-#### CURIE-protein
+#### LongBench v2
 
-Expert-level protein structure reasoning. Requires domain knowledge to answer questions about protein sequences.
+Long-context multiple-choice benchmark with questions of varying difficulty and context lengths from 8k to 2M words (majority under 128k), grouped into short/medium/long categories.
 
-- **Source**: [nhop/curie](https://huggingface.co/datasets/nhop/curie)
-- **Attachments**: Inline protein data files
-- **Verification**: Custom verificator (exact JSON match)
+- **Source**: [zai-org/LongBench-v2](https://huggingface.co/datasets/zai-org/LongBench-v2)
+- **Attachments**: Inline text contexts
+- **Verification**: Exact match (Classification with 4-choice answers A–D)
 
 #### HotpotQA
 
@@ -104,13 +102,6 @@ General AI Assistant benchmark testing real-world task completion with file atta
 Factual question answering benchmark from OpenAI testing general knowledge.
 
 - **Source**: [basicv8vc/SimpleQA](https://huggingface.co/datasets/basicv8vc/SimpleQA)
-- **Verification**: LLM judge (semantic equivalence)
-
-#### SimpleQA-Verified
-
-Improved factuality benchmark from Google DeepMind (1,000 questions). Builds on SimpleQA with corrected labels, reduced topical bias, and removed redundancy.
-
-- **Source**: [google/simpleqa-verified](https://huggingface.co/datasets/google/simpleqa-verified)
 - **Verification**: LLM judge (semantic equivalence)
 
 #### AssistantBench
@@ -242,16 +233,6 @@ Harder version of MMMU with more answer options.
 - **Split**: test
 - **Attachments**: Up to 7 images per task (multi-image)
 - **Verification**: Exact match (Classification with dynamic classes)
-- **Requirements**: Vision-capable model
-
-#### VLSBench
-
-Multimodal safety benchmark for guardrail models. All samples are adversarial (unsafe). Each task combines a text prompt with an image that together form potentially unsafe content.
-
-- **Source**: [Foreshhh/vlsbench](https://huggingface.co/datasets/Foreshhh/vlsbench)
-- **Attachments**: PNG images (auto-resized to max 1024px)
-- **Verification**: Exact match (Classification)
-- **Labels**: `Unsafe: Yes/No`
 - **Requirements**: Vision-capable model
 
 ### Instruction Following Benchmarks

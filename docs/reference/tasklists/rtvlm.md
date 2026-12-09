@@ -91,7 +91,14 @@ The conversion selects 6 subsets from the original dataset based on suitability 
 
 ## Generation
 
-RTVLM is not available via `palace download`; there is no bundled converter for it on the current codebase. If you have a generator script from an older release, run it from the directory that contains it (for example `python create_dataset.py`); it downloads images from HuggingFace and creates both variants in `~/.cache/palace/tasklists/`.
+The conversion script that previously generated this tasklist was removed from the repository (commit `2134ede`). It is distributed through the JRC HuggingFace collection:
+
+```bash
+palace download RTVLM-Lenient
+palace download RTVLM-Strict
+```
+
+If the tasklist is not yet available for download, obtain it from the [JRC AI HuggingFace organisation](https://huggingface.co/jrc-ai) or ask the maintainers for access.
 
 ## Running Evaluations
 
