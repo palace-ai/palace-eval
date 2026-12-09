@@ -139,6 +139,7 @@ palace run NAME -m MODEL [options]
 | `-u, --url` | From config | API endpoint URL |
 | `-k, --token` | From config | API key |
 | `-l, --limit` | All | Maximum tasks to run |
+| `--offset` | 0 | Number of tasks to skip from the beginning |
 | `-c, --concurrency` | 25 | Parallel tasks |
 | `-o, --output` | `~/.cache/palace/results/` | Output directory |
 | `--name` | `eval` | Run name for output file |
@@ -160,6 +161,9 @@ palace run MMLU -m gpt-4o
 
 # Limit to 10 tasks
 palace run MMLU -m gpt-4o -l 10
+
+# Tasks 80-84 (skip 80, then take 5)
+palace run MMLU -m gpt-4o --offset 80 -l 5
 
 # With specific endpoint
 palace run MMLU -m gpt-4o -u https://api.example.com/v1 -k sk-xxx

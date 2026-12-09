@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Restored `--offset` on the unified CLI**: `palace run` now accepts
+  `--offset N` to skip tasks from the beginning (compose with `-l/--limit`,
+  e.g. `--offset 80 -l 5` for tasks 80-84). The flag previously existed only
+  on the legacy `palace-run` entrypoint (removed in 1.4.0); the
+  `task_offset` `Evaluation` parameter is unchanged and the CLI flag wires
+  directly to it.
+
 - **Removed the per-machine `idle` key from `environment/spec.json`**: the
   field was never read — machine lifecycle in the vivarium runtime is
   role-based, not idleness-based — and it is not part of the documented
