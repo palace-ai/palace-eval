@@ -224,7 +224,7 @@ Agentic tasks define setup arguments and expected outcomes for verification.
 }
 ```
 
-The `env` field must match a key in `info.json`'s `env` object.
+The `env` field must match the name of an `environment/<name>/` directory containing a `spec.json` (see [info-json-schema.md](info-json-schema.md)).
 
 ### Conversational Agent (τ²-bench style)
 
