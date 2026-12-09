@@ -157,13 +157,15 @@ Evaluating (run 1/1)
 [4/5] capitals_004: ✓ (1.0s)
 [5/5] capitals_005: ✓ (1.2s)
 
-╭─ Evaluation Report ─────────────────────────╮
-│                                             │
-│  🤖 gpt-4o on 📜 EuropeanCapitals           │
-│                                             │
-│  📊 5 correct (100% accuracy)               │
-│                                             │
-╰─────────────────────────────────────────────╯
+╭─ Evaluation Report ──────────────────────────╮
+│                                              │
+│  🤖 gpt-4o on 📜 EuropeanCapitals            │
+│                                              │
+│  📊 5 correct (100% accuracy)                │
+│  ⏱️  Time: 5.8s compute, 5.8s wall            │
+│  🔢 Tokens: N/A (not supported by endpoint)  │
+│                                              │
+╰──────────────────────────────────────────────╯
 
 Results saved to ~/.cache/palace/results/eval.jsonl
 ```

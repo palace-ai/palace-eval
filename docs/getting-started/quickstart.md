@@ -95,14 +95,15 @@ Evaluating (run 1/1)
 [3/10] SimpleQA_2: ✗ (2.4s)
 ...
 
-╭─ Evaluation Report ────────────────────────╮
-│                                            │
-│  🤖 gpt-4o on 📜 SimpleQA                  │
-│                                            │
-│  📊 8 correct, 2 incorrect (80% accuracy)  │
-│  ⏱️  Time: 45.2s compute, 45.2s wall        │
-│                                            │
-╰────────────────────────────────────────────╯
+╭─ Evaluation Report ──────────────────────────╮
+│                                              │
+│  🤖 gpt-4o on 📜 SimpleQA                    │
+│                                              │
+│  📊 8 correct, 2 incorrect (80% accuracy)    │
+│  ⏱️  Time: 45.2s compute, 45.2s wall          │
+│  🔢 Tokens: N/A (not supported by endpoint)  │
+│                                              │
+╰──────────────────────────────────────────────╯
 ```
 
 ## Step 4: View Results
