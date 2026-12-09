@@ -287,7 +287,7 @@ In `environment/spec.json` (or `environment/<name>/spec.json` for multi-env):
 
 Set `"tools": []` (empty) if you ONLY want custom tools. Otherwise combine built-in + custom:
 ```json
-"tools": ["bash", "read", "write"],
+"tools": ["bash", "read", "write", "notify", "delegate"],
 "custom_tools": ["tools/my_tool.py"]
 ```
 
