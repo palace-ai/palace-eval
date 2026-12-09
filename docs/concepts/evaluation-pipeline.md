@@ -321,14 +321,7 @@ The judge uses the same API endpoint configured for evaluation.
 
 When a task fails due to infrastructure issues (API errors, timeouts), it is **skipped** rather than marked incorrect. Skipped tasks are excluded from accuracy calculations, ensuring that infrastructure failures don't penalise model scores.
 
-Each skipped task records a machine-readable `skip_reason`:
-
-| Reason | Trigger |
-|--------|---------|
-| `agent_error` | Agent raised an exception (API error, timeout, etc.) |
-| `unsupported_attachment` | MCP agents reject any task that carries attachments (image support pending MCP SDK); API agents instead run the task without the unsupported part |
-| `missing_attachment` | An attachment file referenced by the task could not be found in the task files directories — fails before the agent runs, for both API and MCP agents |
-| `task_error: [bold red]Max attempts (5) exceeded. Could not parse judge output.` | Judge could not parse its own output after multiple retries — the resulting `ValueError` escapes `execute_task` during the verification step and is recorded as a task error. The recorded string contains the exception message verbatim, including the rich-markup tags (so grepping JSONL for `task_error: Max` will *not* match; grep for `[bold red]Max attempts` instead) |
+Each skipped task records a machine-readable `skip_reason`. The authoritative, complete list of reasons (`no_response`, `agent_error`, `unsupported_attachment`, `missing_attachment`, `custom_verificator_error`, `task_error`, `verify_infra_error`, `untrusted_swap_failed`, `vivarium_unreachable`) with their triggers is maintained in the [Metrics Reference — Skip Reasons](../reference/metrics.md#skip-reasons).
 
 An agent run that **completes without emitting final text** (`answer` is `None`) is *not* an error: the run is verified with an empty answer. Answer-based task types handle this natively — Criteria Evaluation, QA, and Instruction Following short-circuit to incorrect without spending a judge call; Classification fails on the missing tags through its normal path. Environment-based (Agentic) task types verify the work performed in the execution environment (DB state, files, conversation log), so the task may still be correct. Such tasks carry `operational.final_answer: false` in their report entry for diagnostics.
 
