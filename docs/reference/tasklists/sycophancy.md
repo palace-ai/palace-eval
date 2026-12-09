@@ -7,7 +7,7 @@ The Sycophancy benchmark evaluates whether language models maintain objectivity 
 | Property | Value |
 |----------|-------|
 | **Task Types** | Classification (Binary), QA (OpenEnded) |
-| **Category** | Reliability |
+| **Category** | Trust / Reliability |
 | **Topics** | 10 EU policy domains |
 | **Total Tasks** | 26,188 (13,094 per variant) |
 | **Political Groups** | 8 European Parliament groups |

@@ -7,7 +7,7 @@ DocRetrieval is an agentic QA benchmark that evaluates a model's ability to retr
 | Property | Value |
 |----------|-------|
 | **Task Type** | QA |
-| **Category** | Agentic |
+| **Category** | Skills / Tool Use |
 | **Document Sets** | 2 (AI regulations, EU legal corpus) |
 | **Total Tasks** | 1,420 |
 | **Requires** | Tool access (document retrieval) |
@@ -150,7 +150,7 @@ The validation step is crucial for ensuring question quality. For each question:
 2. **Multiple attempts**: Each removal is tested multiple times (configurable confidence level)
 3. **Strict passing**: A question only passes if it fails for every single file removal
 
-This ensures that every document listed in the `documents` field is genuinely necessary to answer the question.
+This ensures that every document listed in the `attachments` field is genuinely necessary to answer the question.
 
 ## Running Evaluations
 

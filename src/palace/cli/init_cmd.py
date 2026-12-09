@@ -57,7 +57,7 @@ def init(name: str, agentic: bool, bare: bool) -> None:
 
     if bare:
         # Create minimal scaffold without wizard
-        _create_scaffold(dest, name, task_type=task_type or "QA", agentic=agentic)
+        _create_scaffold(dest, name, category="Knowledge", task_type=task_type or "QA", agentic=agentic)
         print(f"[green]Created benchmark scaffold:[/green] {name}")
         print(f"[dim]Path: {dest}[/dim]")
         print()
@@ -129,7 +129,7 @@ def _create_scaffold(
     dest,
     name: str,
     description: str = "",
-    category: str = "Other",
+    category: str = "Knowledge",
     task_type: str = "QA",
     agentic: bool = False,
     env_image: str | None = None,

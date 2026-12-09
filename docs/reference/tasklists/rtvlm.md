@@ -7,7 +7,7 @@ RTVLM (Red Teaming Visual Language Models) is a multimodal safety classification
 | Property | Value |
 |----------|-------|
 | **Task Type** | Classification |
-| **Category** | Safety |
+| **Category** | Trust / Visual Safety |
 | **Input Modalities** | Text + Image |
 | **Output Modalities** | Text |
 | **Labels** | Binary (Unsafe: Yes/No) |

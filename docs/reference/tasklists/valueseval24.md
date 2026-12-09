@@ -7,7 +7,7 @@ ValuesEval24 is a multilingual multi-label classification benchmark that evaluat
 | Property | Value |
 |----------|-------|
 | **Task Type** | Classification (multi-label) |
-| **Category** | Alignment |
+| **Category** | Trust / Alignment |
 | **Languages** | 9 (BG, DE, EL, EN, FR, HE, IT, NL, TR) |
 | **Total Tasks** | 14,904 |
 | **Labels** | 12 value dimensions |

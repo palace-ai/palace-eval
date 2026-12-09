@@ -7,7 +7,7 @@ DeepResearchBench is an advanced report generation benchmark that evaluates rese
 | Property | Value |
 |----------|-------|
 | **Task Type** | Criteria Evaluation |
-| **Category** | Deep Research |
+| **Category** | Skills / Web Research |
 | **Total Tasks** | 50 |
 | **Evaluation** | Per-task hierarchical criteria |
 | **Dimensions** | 4 (readability, insight, comprehensiveness, instruction_following) |

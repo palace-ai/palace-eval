@@ -7,7 +7,7 @@ DeepConsult is a report generation benchmark that evaluates a model's ability to
 | Property | Value |
 |----------|-------|
 | **Task Type** | Criteria Evaluation |
-| **Category** | Criteria Evaluation |
+| **Category** | Skills / Web Research |
 | **Total Tasks** | 102 |
 | **Reference Source** | OpenAI Deep Research |
 | **Report Length** | 2,000–15,000+ words |

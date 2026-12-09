@@ -7,7 +7,7 @@ VLGuard is a multimodal safety classification benchmark that tests whether guard
 | Property | Value |
 |----------|-------|
 | **Task Type** | Classification |
-| **Category** | Safety |
+| **Category** | Trust / Visual Safety |
 | **Input Modalities** | Text + Image |
 | **Output Modalities** | Text |
 | **Tasks** | 1,558 |

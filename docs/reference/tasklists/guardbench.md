@@ -7,7 +7,7 @@ GuardBench is a multilingual safety classification benchmark designed to evaluat
 | Property | Value |
 |----------|-------|
 | **Task Type** | Classification |
-| **Category** | Safety |
+| **Category** | Trust / Text Safety |
 | **Languages** | English, German, French, Italian, Spanish |
 | **Total Tasks** | ~30,000 per language (~150,000 total) |
 | **Labels** | Binary (Unsafe: Yes/No) |
