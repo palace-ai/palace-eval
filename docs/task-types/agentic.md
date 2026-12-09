@@ -142,7 +142,8 @@ Tasks specify which environment to use via the `"env"` field:
     "id": "my-org/MyAgenticBenchmark",
     "format_version": "1.0",
     "task_type": "Agentic",
-    "category": "Agentic",
+    "category": "Skills",
+    "subcategory": "Tool Use",
     "subcategory": "Tool Use"
 }
 ```
@@ -176,16 +177,16 @@ Each task specifies:
 Sets up the environment before the agent runs:
 
 ```python
-def seed(container, args: dict) -> None:
+async def seed(seed_args, container) -> None:
     """Seed the environment for a task.
     
     Args:
+        seed_args: The task's seed_args from tasks.json
         container: Vivarium container with exec/read/write methods
-        args: The task's seed_args from tasks.json
     """
     # Example: create initial files, populate databases, etc.
-    if "initial_file" in args:
-        container.write("/workspace/input.txt", args["initial_file"])
+    if "initial_file" in seed_args:
+        await container.write("/workspace/input.txt", seed_args["initial_file"].encode())
 ```
 
 ### verify.py
@@ -193,23 +194,23 @@ def seed(container, args: dict) -> None:
 Checks correctness after the agent finishes:
 
 ```python
-def verify(expected: dict, answer: str, container) -> bool | dict:
+async def verify(expected_outcome: dict, agent_answer: str, container) -> bool | dict:
     """Verify the task outcome.
     
     Args:
-        expected: The task's expected_outcome from tasks.json
-        answer: The agent's final response
+        expected_outcome: The task's expected_outcome from tasks.json
+        agent_answer: The agent's final response
         container: Vivarium container to inspect final state
         
     Returns:
         bool: True if correct, False otherwise
         dict: {"is_correct": bool, "reasoning": str, "metrics": dict}
     """
-    file_path = expected.get("file_path")
-    expected_content = expected.get("expected_content")
+    file_path = expected_outcome.get("file_path")
+    expected_content = expected_outcome.get("expected_content")
     
     try:
-        actual = container.read(file_path)
+        actual = await container.read(file_path)
         return actual.strip() == expected_content.strip()
     except Exception as e:
         return {"is_correct": False, "reasoning": f"File not found: {e}"}
