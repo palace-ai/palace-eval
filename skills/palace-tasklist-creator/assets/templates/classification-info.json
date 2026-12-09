@@ -1,7 +1,8 @@
 {
   "name": "My-Classification-Benchmark",
   "task_type": "Classification",
-  "category": "Safety",
+  "category": "Trust",
+  "subcategory": "Text Safety",
   "task_type_fields": {
     "labels": [
       {

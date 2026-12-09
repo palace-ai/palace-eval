@@ -34,7 +34,7 @@ Your `info.json` must include:
     "name": "MyBenchmark",
     "id": "your-username/MyBenchmark",
     "version": "1.0.0",
-    "category": "Your Category",
+    "category": "Knowledge",
     "task_type": "QA"
 }
 ```

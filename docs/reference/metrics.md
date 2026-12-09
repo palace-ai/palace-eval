@@ -20,7 +20,7 @@ Each line represents a complete evaluation run containing all task results.
 | `tasklist` | string | Name of the tasklist evaluated |
 | `accuracy` | float | Overall accuracy (0.0 to 1.0) |
 | `metrics` | object | Aggregated metrics (see below) |
-| `detailed_report` | object | Per-task results keyed by task ID. Omitted when `report_detail="none"` (Python API only). |
+| `detailed_report` | object | Per-task results keyed by task ID. Omitted when `report_detail="none"`. |
 
 ## Metrics Object
 
@@ -32,12 +32,9 @@ The `metrics` object is organized into three sections: run-level counters at the
     "evaluated_count": 9,
     "correct_count": 7,
     "skipped_count": 1,
-    "error_count": 0,
-    "unsupported_count": 0,
     "accuracy": 0.778,
     "task_type": { },
-    "agent": { },
-    "operational": { }
+    "agent": { }
 }
 ```
 
@@ -51,10 +48,9 @@ Always present regardless of task type.
 | `evaluated_count` | int | Tasks that received a real answer from the agent |
 | `correct_count` | int | Tasks that passed verification |
 | `skipped_count` | int | Tasks excluded from accuracy due to infrastructure failures |
-| `error_count` | int | Tasks that failed with an error (subset of `skipped_count`) |
-| `unsupported_count` | int | Tasks skipped due to unsupported attachments (subset of `skipped_count`) |
+| `error_count` | int | Tasks that failed with infrastructure/agent errors (excluded from accuracy) |
+| `unsupported_count` | int | Tasks skipped due to model capability limitations (excluded unless `penalize_unsupported`) |
 | `accuracy` | float | `correct_count / evaluated_count` (0.0 to 1.0). Skipped tasks are excluded from the denominator. |
-| `operational` | object | Aggregated operational metrics. Run timing lives in `operational.timing` (`total_seconds`, `wall_seconds`). |
 
 ### Task-Type Metrics (`task_type`)
 
@@ -156,8 +152,8 @@ Each task in `detailed_report` is keyed by task ID and contains:
 | `reasoning` | string\|null | Judge or verification explanation. `null` for skipped tasks. |
 | `operational` | object | Operational metrics bucket for this task (see below) |
 | `metrics` | object | Task-type-specific per-task metrics (optional) |
-| `objective` | string | The prompt sent to the model. Only present when `report_detail="full"` (Python API). |
-| `expected` | string\|null | Expected output. Only present when `report_detail="full"` (Python API). |
+| `objective` | string | The prompt sent to the model. Only present with `report_detail="full"`. |
+| `expected` | string\|null | Expected output. Only present with `report_detail="full"`. |
 
 ### Per-Task Operational Metrics (`operational`)
 

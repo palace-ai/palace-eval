@@ -157,7 +157,7 @@ Tasks provide an `objective` (the prompt for report generation) and `expected` (
 - `task_type_fields.dimensions` can be at tasklist level (shared) or per-task (overrides)
 - Dimension `weight` values should sum to 1.0
 - Criteria `weight` values within a dimension should sum to 1.0
-- Judge scores each criterion 1-5, weighted to produce final normalized score
+- The judge assigns a gap score (0-5) per AB/BA comparison; scores combine to a per-criterion score in the range −10…+10, weighted to produce final normalized score
 
 ## Instruction Following Tasks
 
@@ -224,7 +224,7 @@ Agentic tasks define setup arguments and expected outcomes for verification.
 }
 ```
 
-The `env` field names the `environment/<name>/` subdirectory whose `spec.json` defines the runtime (single-env tasklists use `environment/spec.json` and don't need this field).
+The `env` field must match the name of an `environment/<name>/` directory whose `spec.json` defines the runtime (see [info-json-schema.md](info-json-schema.md)). Single-env tasklists use `environment/spec.json` and don't need this field.
 
 ### Conversational Agent (τ²-bench style)
 

@@ -24,7 +24,8 @@ This example follows the DeepResearchBench structure with hierarchical dimension
     "name": "ResearchReportBench",
     "id": "my-org/ResearchReportBench",
     "version": "1.0.0",
-    "category": "Deep Research",
+    "category": "Skills",
+    "subcategory": "Web Research",
     "task_type": "Criteria Evaluation",
     "task_type_fields": {
         "dimensions": [

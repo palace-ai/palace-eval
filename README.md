@@ -98,9 +98,9 @@ For CI/Docker, use environment variables instead. Run `palace config env` to see
 |----------|------------|
 | Knowledge & Reasoning | SimpleQA, HotpotQA, Humanity's Last Exam, GPQA Diamond, MUSR |
 | Academic & Math | MMLU, MMLU-Pro, MATH-500, AIME 2025, BBH, HellaSwag |
-| Multilingual | MMMLU (14 languages), MGSM, Belebele (122 languages) |
+| Multilingual | MMMLU (14 languages), MGSM (English config), Belebele (English config; 122 languages upstream) |
 | Long Context | BABILong (4k-128k), LongBench v2 |
-| Multimodal | MMMU, MMMU Pro, VLSBench |
+| Multimodal | MMMU, MMMU Pro |
 | Instruction Following | IFEval |
 | Agentic | GAIA, AssistantBench |
 

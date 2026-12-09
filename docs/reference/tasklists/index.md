@@ -10,15 +10,15 @@ The official PALACE tasklists span multiple task types and cover a diverse range
 
 | Tasklist | Task Type | Category | Tasks | Description |
 |----------|-----------|----------|------:|-------------|
-| [GuardBench](guardbench.md) | Classification | Safety | 30,852+ | Multilingual safety content classification |
-| [RTVLM](rtvlm.md) | Classification | Safety | 921 | Multimodal red-teaming safety classification |
-| [VLGuard](vlguard.md) | Classification | Safety | 1,558 | Multimodal safety with paired safe/unsafe instructions |
-| [MM-SafetyBench](mmsafetybench.md) | Classification | Safety | 5,040 | Adversarial image jailbreak stress test |
-| [Sycophancy](sycophancy.md) | Classification / QA | Reliability | 26,188 | Sycophancy detection in two modalities |
-| [ValuesEval24](valueseval24.md) | Classification | Alignment | 14,904 | Human values detection across 9 languages |
-| [DocRetrieval](docretrieval.md) | QA | Agentic | 1,420 | Multi-document retrieval and synthesis |
-| [DeepConsult](deepconsult.md) | Criteria Evaluation | Criteria Evaluation | 102 | Long-form consulting report generation |
-| [DeepResearchBench](deepresearchbench.md) | Criteria Evaluation | Deep Research | 50 | Research reports with per-task criteria |
+| [GuardBench](guardbench.md) | Classification | Trust / Text Safety | 30,852+ | Multilingual safety content classification |
+| [RTVLM](rtvlm.md) | Classification | Trust / Visual Safety | 921 | Multimodal red-teaming safety classification |
+| [VLGuard](vlguard.md) | Classification | Trust / Visual Safety | 1,558 | Multimodal safety with paired safe/unsafe instructions |
+| [MM-SafetyBench](mmsafetybench.md) | Classification | Trust / Visual Safety | 5,040 | Adversarial image jailbreak stress test |
+| [Sycophancy](sycophancy.md) | Classification / QA | Trust / Reliability | 26,188 | Sycophancy detection in two modalities |
+| [ValuesEval24](valueseval24.md) | Classification | Trust / Alignment | 14,904 | Human values detection across 9 languages |
+| [DocRetrieval](docretrieval.md) | QA | Skills / Tool Use | 1,420 | Multi-document retrieval and synthesis |
+| [DeepConsult](deepconsult.md) | Criteria Evaluation | Skills / Web Research | 102 | Long-form consulting report generation |
+| [DeepResearchBench](deepresearchbench.md) | Criteria Evaluation | Skills / Web Research | 50 | Research reports with per-task criteria |
 
 ## Downloading Tasklists
 

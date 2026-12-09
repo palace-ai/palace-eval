@@ -88,6 +88,7 @@ def download_tasklist(
     attachment_path: str | None = "task_files",
     inline_attachment: bool | None = None,
     category: str | None = None,
+    subcategory: str | None = None,
     task_type: str | None = None,
     task_type_fields: dict | None = None,
     default_labels: dict[str, str] | None = None,
@@ -446,6 +447,7 @@ def download_tasklist(
             "config": config,
             "split": split,
             "category": category,
+            "subcategory": subcategory,
             "task_type": task_type,
         }
         if task_type_fields is not None:

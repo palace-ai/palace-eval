@@ -1,7 +1,8 @@
 {
   "name": "My-Report-Benchmark",
   "task_type": "Criteria Evaluation",
-  "category": "Deep Research",
+  "category": "Skills",
+  "subcategory": "Web Research",
   "input_modalities": ["text"],
   "output_modalities": ["text"]
 }

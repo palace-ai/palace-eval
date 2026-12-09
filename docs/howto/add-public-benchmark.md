@@ -49,7 +49,8 @@ Add an entry to `conversion_recipes.json`:
     "objective": "question",
     "expected": "answer"
   },
-  "category": "General Knowledge",
+  "category": "Knowledge",
+  "subcategory": "General Knowledge",
   "task_type": "QA"
 }
 ```
@@ -70,7 +71,8 @@ Add an entry to `conversion_recipes.json`:
     "attachment": "file_name"
   },
   "attachment_path": "files/validation",
-  "category": "Agentic",
+  "category": "Skills",
+  "subcategory": "Tool Use",
   "task_type": "QA"
 }
 ```
@@ -240,7 +242,7 @@ palace run MyBenchmark -l 5
 |-------|------|-------------|
 | `name` | string | Display name and folder name |
 | `id` | string | HuggingFace dataset ID |
-| `task_type` | string | `QA`, `Classification`, or `Criteria Evaluation` |
+| `task_type` | string | `QA`, `Classification`, `Criteria Evaluation`, `Instruction Following`, or `Agentic` |
 | `column_names.objective` | string | Column with task prompt |
 
 ### Optional Fields
@@ -256,6 +258,7 @@ palace run MyBenchmark -l 5
 | `attachment_path` | string | `"task_files"` | Path prefix for files |
 | `inline_attachment` | boolean | `false` | Attachment is inline content |
 | `category` | string | — | Benchmark category |
+| `subcategory` | string | — | Benchmark subcategory, must belong to `category` |
 | `task_type_fields` | object | — | Task type configuration |
 | `default_labels` | object | — | Default labels for all tasks |
 | `label_mapping` | object | — | Value transformation map |

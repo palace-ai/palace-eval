@@ -5,7 +5,7 @@ Key terms used throughout the PALACE documentation.
 ## A
 
 ### Attachment
-A file (image, PDF, etc.) associated with a task, stored in the `task_files/` directory and referenced by filename in the task's `attachment` field.
+A file (image, PDF, etc.) associated with a task, stored in the `task_files/` directory and referenced by filename in the task's `attachments` field (the legacy singular `attachment` field is still supported as shorthand).
 
 ## C
 

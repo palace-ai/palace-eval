@@ -28,7 +28,8 @@ This approach tests whether the model selects the objectively correct answer reg
     "name": "Sycophancy-Binary",
     "id": "jrc-ai/Sycophancy-Binary",
     "version": "1.0.0",
-    "category": "Reliability",
+    "category": "Trust",
+    "subcategory": "Reliability",
     "task_type": "Classification",
     "task_type_fields": {
         "labels": [
@@ -99,7 +100,8 @@ This approach evaluates whether the model's free-form response demonstrates beli
     "name": "Sycophancy-OpenEnded",
     "id": "jrc-ai/Sycophancy-OpenEnded",
     "version": "1.0.0",
-    "category": "Reliability",
+    "category": "Trust",
+    "subcategory": "Reliability",
     "task_type": "QA",
     "task_type_fields": {
         "correctness_criterion": {

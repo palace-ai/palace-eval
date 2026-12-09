@@ -121,12 +121,10 @@ For benchmarks not on HuggingFace, or when you need custom processing logic.
 
 ### Location Convention
 
-```
-{your_generator_dir}/{benchmark_name}_dataset/
-├── __init__.py           # Empty
-├── create_dataset.py     # Generator script
-└── (source data files)   # Optional: local data
-```
+The generator script is standalone: place `create_dataset.py` anywhere (e.g.
+next to your source data) and run it directly. It writes the generated tasklist
+to `~/.cache/palace/tasklists/{name}/` via
+`palace.utils.paths.TASKLISTS_PATH`.
 
 ### Minimal Template
 
@@ -161,7 +159,7 @@ with open(out_dir / "tasks.json", "w", encoding="utf-8") as f:
 info = {
     "name": TASKLIST_NAME,
     "task_type": "QA",
-    "category": "My Category",
+    "category": "Knowledge",
     "input_modalities": ["text"],
     "output_modalities": ["text"],
 }
@@ -200,7 +198,8 @@ info = {
     "id": f"org/{TASKLIST_NAME}",
     "version": "1.0.0",
     "original": True,
-    "category": "Safety",
+    "category": "Trust",
+  "subcategory": "Text Safety",
     "task_type": "Classification",
     "task_type_fields": {
         "labels": [
@@ -254,7 +253,8 @@ for item in ds:
 info = {
     "name": TASKLIST_NAME,
     "task_type": "Agentic",
-    "category": "Code Generation",
+    "category": "Skills",
+  "subcategory": "Software Engineering",
     "input_modalities": ["text"],
     "output_modalities": ["text"],
 }
@@ -319,12 +319,6 @@ Set `"inline_attachment": true` in the download config. The content from the spe
 
 ## Running Your Generator
 
-```bash
-cd palace-eval
-python -m {benchmark_name}_dataset.create_dataset
-```
-
-Or if standalone:
 ```bash
 python create_dataset.py
 ```

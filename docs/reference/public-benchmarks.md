@@ -8,28 +8,28 @@ The following public benchmarks can be downloaded with `palace download`:
 
 | Benchmark | HuggingFace ID | Category | Task Type | Modality |
 |-----------|----------------|----------|-----------|----------|
-| BABILong | `RMT-team/babilong` | Long Context | QA | Text |
-| LongBench v2 | `zai-org/LongBench-v2` | Long Context | Classification | Text |
-| HotpotQA | `hotpotqa/hotpot_qa` | Agentic | QA | Text |
-| GAIA | `gaia-benchmark/GAIA` | Agentic | QA | Text+Files |
-| SimpleQA | `basicv8vc/SimpleQA` | General Knowledge | QA | Text |
-| AssistantBench | `AssistantBench/AssistantBench` | Agentic | QA | Text |
-| Humanity's Last Exam | `cais/hle` | Expert Reasoning | QA | Text+Image |
-| MMLU-Pro | `TIGER-Lab/MMLU-Pro` | General Knowledge | Classification | Text |
-| MMLU | `cais/mmlu` | General Knowledge | Classification | Text |
-| SuperGPQA | `m-a-p/SuperGPQA` | Expert Reasoning | Classification | Text |
-| MMMLU | `openai/MMMLU` | General Knowledge | Classification | Text |
-| Belebele | `facebook/belebele` | Multilingual | Classification | Text |
-| HellaSwag | `Rowan/hellaswag` | Common Sense Reasoning | Classification | Text |
-| MUSR | `edinburgh-dawg/labelchaos` | General Reasoning | Classification | Text |
-| MATH-500 | `HuggingFaceH4/MATH-500` | Mathematical Reasoning | QA | Text |
-| AIME 2025 | `AI-MO/aimo-validation-aime` | Mathematical Reasoning | QA | Text |
-| MGSM | `juletxara/mgsm` | Multilingual Reasoning | QA | Text |
-| BBH | `lukaemon/bbh` | General Reasoning | QA | Text |
-| GPQA Diamond | `Idavidrein/gpqa` | Expert Reasoning | Classification | Text |
-| MMMU | `MMMU/MMMU` | Visual Reasoning | Classification | Text+Image |
-| MMMU Pro | `MMMU/MMMU_Pro` | Visual Reasoning | Classification | Text+Image |
-| IFEval | `google/IFEval` | Instruction Following | Instruction Following | Text |
+| BABILong | `RMT-team/babilong` | Literacy / Long Context | QA | Text |
+| LongBench v2 | `zai-org/LongBench-v2` | Literacy / Long Context | Classification | Text |
+| HotpotQA | `hotpotqa/hotpot_qa` | Skills / Tool Use | QA | Text |
+| GAIA | `gaia-benchmark/GAIA` | Skills / Tool Use | QA | Text+Files |
+| SimpleQA | `basicv8vc/SimpleQA` | Knowledge / General Knowledge | QA | Text |
+| AssistantBench | `AssistantBench/AssistantBench` | Skills / Tool Use | QA | Text |
+| Humanity's Last Exam | `cais/hle` | Reasoning / Expert Reasoning | QA | Text+Image |
+| MMLU-Pro | `TIGER-Lab/MMLU-Pro` | Knowledge / General Knowledge | Classification | Text |
+| MMLU | `cais/mmlu` | Knowledge / General Knowledge | Classification | Text |
+| SuperGPQA | `m-a-p/SuperGPQA` | Reasoning / Expert Reasoning | Classification | Text |
+| MMMLU | `openai/MMMLU` | Knowledge / General Knowledge | Classification | Text |
+| Belebele | `facebook/belebele` | Literacy / Multilingual Comprehension | Classification | Text |
+| HellaSwag | `Rowan/hellaswag` | Reasoning / Common Sense Reasoning | Classification | Text |
+| MUSR | `edinburgh-dawg/labelchaos` | Reasoning / General Reasoning | Classification | Text |
+| MATH-500 | `HuggingFaceH4/MATH-500` | Reasoning / Mathematical Reasoning | QA | Text |
+| AIME 2025 | `AI-MO/aimo-validation-aime` | Reasoning / Mathematical Reasoning | QA | Text |
+| MGSM | `juletxara/mgsm` | Reasoning / Multilingual Reasoning | QA | Text |
+| BBH | `lukaemon/bbh` | Reasoning / General Reasoning | QA | Text |
+| GPQA Diamond | `Idavidrein/gpqa` | Reasoning / Expert Reasoning | Classification | Text |
+| MMMU | `MMMU/MMMU` | Reasoning / Visual Reasoning | Classification | Text+Image |
+| MMMU Pro | `MMMU/MMMU_Pro` | Reasoning / Visual Reasoning | Classification | Text+Image |
+| IFEval | `google/IFEval` | Skills / Instruction Following | Instruction Following | Text |
 
 **Modality legend:**
 
@@ -137,7 +137,7 @@ American Invitational Mathematics Examination problems (2025 edition).
 
 #### MGSM
 
-Multilingual Grade School Math — arithmetic word problems in 10 languages.
+Multilingual Grade School Math — arithmetic word problems in 11 languages upstream. `palace download MGSM` ships the English config (`en`) only.
 
 - **Source**: [juletxara/mgsm](https://huggingface.co/datasets/juletxara/mgsm)
 - **Verification**: Custom verificator (numeric comparison)
@@ -183,7 +183,7 @@ Multilingual MMLU — multiple-choice questions across languages.
 
 #### Belebele
 
-Reading comprehension in 122 languages — 4-choice multiple-choice questions.
+Reading comprehension in 122 languages upstream — 4-choice multiple-choice questions. `palace download Belebele` ships the English config (`eng_Latn`) only.
 
 - **Source**: [facebook/belebele](https://huggingface.co/datasets/facebook/belebele)
 - **Verification**: Exact match (Classification with dynamic classes)

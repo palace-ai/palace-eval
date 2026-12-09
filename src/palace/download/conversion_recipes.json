@@ -16,7 +16,8 @@
       "attachments": "input"
     },
     "inline_attachment": true,
-    "category": "Long Context",
+    "category": "Literacy",
+    "subcategory": "Long Context",
     "task_type": "QA",
     "group_from": "config",
     "interleave_groups": true,
@@ -35,7 +36,8 @@
       "attachments": "context"
     },
     "inline_attachment": true,
-    "category": "Long Context",
+    "category": "Literacy",
+    "subcategory": "Long Context",
     "task_type": "Classification",
     "task_type_fields": {
       "labels": [
@@ -62,7 +64,8 @@
       "expected": "answer",
       "difficulty": "level"
     },
-    "category": "Agentic",
+    "category": "Skills",
+    "subcategory": "Tool Use",
     "task_type": "QA"
   },
   {
@@ -78,7 +81,8 @@
       "attachments": "file_name"
     },
     "attachment_path": "2023/validation",
-    "category": "Agentic",
+    "category": "Skills",
+    "subcategory": "Tool Use",
     "task_type": "QA"
   },
   {
@@ -89,7 +93,8 @@
       "objective": "problem",
       "expected": "answer"
     },
-    "category": "General Knowledge",
+    "category": "Knowledge",
+    "subcategory": "General Knowledge",
     "task_type": "QA"
   },
   {
@@ -102,7 +107,8 @@
       "expected": "answer",
       "difficulty": "difficulty"
     },
-    "category": "Agentic",
+    "category": "Skills",
+    "subcategory": "Tool Use",
     "task_type": "QA"
   },
   {
@@ -116,7 +122,8 @@
       "attachments": "image"
     },
     "inline_attachment": true,
-    "category": "Expert Reasoning",
+    "category": "Reasoning",
+    "subcategory": "Expert Reasoning",
     "task_type": "QA"
   },
   {
@@ -128,7 +135,8 @@
       "objective": "question",
       "expected": "answer"
     },
-    "category": "General Knowledge",
+    "category": "Knowledge",
+    "subcategory": "General Knowledge",
     "task_type": "Classification",
     "task_type_fields": {
       "labels": [
@@ -158,7 +166,8 @@
       "2": "C",
       "3": "D"
     },
-    "category": "General Knowledge",
+    "category": "Knowledge",
+    "subcategory": "General Knowledge",
     "task_type": "Classification",
     "task_type_fields": {
       "labels": [
@@ -183,7 +192,8 @@
       "expected": "answer_letter",
       "difficulty": "difficulty"
     },
-    "category": "Expert Reasoning",
+    "category": "Reasoning",
+    "subcategory": "Expert Reasoning",
     "task_type": "Classification",
     "task_type_fields": {
       "labels": [
@@ -206,7 +216,8 @@
       "objective": "Question",
       "expected": "Answer"
     },
-    "category": "General Knowledge",
+    "category": "Knowledge",
+    "subcategory": "General Knowledge",
     "task_type": "Classification",
     "task_type_fields": {
       "labels": [
@@ -243,7 +254,8 @@
       "3": "C",
       "4": "D"
     },
-    "category": "Multilingual",
+    "category": "Literacy",
+    "subcategory": "Multilingual Comprehension",
     "task_type": "Classification",
     "task_type_fields": {
       "labels": [
@@ -277,7 +289,8 @@
       "2": "C",
       "3": "D"
     },
-    "category": "Common Sense Reasoning",
+    "category": "Reasoning",
+    "subcategory": "Common Sense Reasoning",
     "task_type": "Classification",
     "task_type_fields": {
       "labels": [
@@ -308,7 +321,8 @@
       "3": "D",
       "4": "E"
     },
-    "category": "General Reasoning",
+    "category": "Reasoning",
+    "subcategory": "General Reasoning",
     "task_type": "Classification",
     "task_type_fields": {
       "labels": [
@@ -331,7 +345,8 @@
       "objective": "problem",
       "expected": "answer"
     },
-    "category": "Mathematical Reasoning",
+    "category": "Reasoning",
+    "subcategory": "Mathematical Reasoning",
     "task_type": "QA",
     "custom_verificator": "def verify(pred, truth):\n    import re\n    numbers = re.findall(r'-?\\d+\\.?\\d*', pred.replace(',', ''))\n    if not numbers:\n        return pred.strip() == truth.strip()\n    try:\n        return abs(float(numbers[-1]) - float(truth)) < 1e-6\n    except ValueError:\n        return pred.strip() == truth.strip()"
   },
@@ -344,7 +359,8 @@
       "objective": "problem",
       "expected": "answer"
     },
-    "category": "Mathematical Reasoning",
+    "category": "Reasoning",
+    "subcategory": "Mathematical Reasoning",
     "task_type": "QA",
     "custom_verificator": "def verify(pred, truth):\n    import re\n    numbers = re.findall(r'-?\\d+\\.?\\d*', pred.replace(',', ''))\n    if not numbers:\n        return pred.strip() == truth.strip()\n    try:\n        return abs(float(numbers[-1]) - float(truth)) < 1e-6\n    except ValueError:\n        return pred.strip() == truth.strip()"
   },
@@ -357,7 +373,8 @@
       "objective": "question",
       "expected": "answer_number"
     },
-    "category": "Multilingual Reasoning",
+    "category": "Reasoning",
+    "subcategory": "Multilingual Reasoning",
     "task_type": "QA",
     "custom_verificator": "def verify(pred, truth):\n    import re\n    numbers = re.findall(r'-?\\d+\\.?\\d*', pred.replace(',', ''))\n    if not numbers:\n        return pred.strip() == str(truth).strip()\n    try:\n        return abs(float(numbers[-1]) - float(truth)) < 1e-6\n    except ValueError:\n        return pred.strip() == str(truth).strip()"
   },
@@ -398,7 +415,8 @@
       "objective": "input",
       "expected": "target"
     },
-    "category": "General Reasoning",
+    "category": "Reasoning",
+    "subcategory": "General Reasoning",
     "task_type": "QA"
   },
   {
@@ -411,7 +429,8 @@
       "objective": "Question"
     },
     "keep_custom_columns": true,
-    "category": "Expert Reasoning",
+    "category": "Reasoning",
+    "subcategory": "Expert Reasoning",
     "task_type": "Classification",
     "task_type_fields": {
       "labels": [
@@ -484,7 +503,8 @@
     },
     "inline_attachment": true,
     "keep_custom_columns": true,
-    "category": "Visual Reasoning",
+    "category": "Reasoning",
+    "subcategory": "Visual Reasoning",
     "task_type": "Classification",
     "task_type_fields": {
       "labels": [
@@ -520,7 +540,8 @@
     },
     "inline_attachment": true,
     "keep_custom_columns": true,
-    "category": "Visual Reasoning",
+    "category": "Reasoning",
+    "subcategory": "Visual Reasoning",
     "task_type": "Classification",
     "task_type_fields": {
       "labels": [
@@ -544,7 +565,8 @@
       "objective": "prompt"
     },
     "keep_custom_columns": true,
-    "category": "Instruction Following",
+    "category": "Skills",
+    "subcategory": "Instruction Following",
     "task_type": "Instruction Following",
     "task_type_fields": {
       "constraints_from_columns": {
