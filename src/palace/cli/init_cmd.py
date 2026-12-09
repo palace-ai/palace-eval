@@ -19,12 +19,13 @@ import json
 import click
 import questionary
 
+from palace.cli.validation.validator import CATEGORY_TAXONOMY
 from palace.utils.paths import TASKLISTS_PATH
 from palace.utils.printing import print
 
 # Task type templates
 TASK_TYPES = ["QA", "Classification", "Criteria Evaluation", "Instruction Following", "Agentic"]
-CATEGORIES = ["Reasoning", "Knowledge", "Trust", "Skills", "Literacy"]  # must match validator.CATEGORY_TAXONOMY
+CATEGORIES = list(CATEGORY_TAXONOMY)
 
 
 @click.command()
