@@ -3,7 +3,7 @@
 
 \begin{document}
 
-\doctitle{PALACE Tasklist Format}{--- Reference Sheet \textbar\ Compatible with palace-eval 1.0.x}
+\doctitle{PALACE Tasklist Format}{--- Reference Sheet \textbar\ Compatible with palace-eval 1.4.x}
 
 \begin{multicols}{3}
 
@@ -230,7 +230,7 @@ Runtime config lives in \mono{environment/spec.json} (info.json carries evaluati
 
 \mono{image} --- Docker image (public, or \mono{./Dockerfile} to build from \mono{environment/}).
 
-\mono{tools} --- built-in tools: \note{bash, read, write, edit, grep, glob, ls, web\_fetch, web\_search}. Set \mono{[]} for custom-tools-only.
+\mono{tools} --- built-in tools: \note{bash, read, write, edit, grep, glob, ls, web\_fetch, web\_search, notify, delegate}. Set \mono{[]} for custom-tools-only.
 
 \mono{networks} --- network definitions: \mono{\{"external": \{"internet": true\}\}} attaches machines that need internet or hostname access.
 

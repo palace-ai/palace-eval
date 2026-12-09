@@ -125,6 +125,21 @@ return {
 
 ### Common Patterns
 
+**Declare deliverables for untrusted-agent runs:**
+
+When the tasklist is evaluated with `--untrusted-agent`, the environment is
+destroyed and recreated before verification. Declare at the top of
+`verify.py` which paths the verifier needs:
+
+```python
+VERIFY_PATHS = ["/workspace/answer.json", "/workspace/results"]
+```
+
+Only these paths are downloaded from the agent environment and made available
+to the verification step. The default is `["/workspace"]`; if none of the
+declared paths can be downloaded, the task fails with a deliverable error
+(`untrusted_swap_failed`). Declare every path your verifier inspects.
+
 **Run tests and parse results:**
 ```python
 async def verify(expected_outcome, agent_answer, ctx):
