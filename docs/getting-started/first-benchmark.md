@@ -165,7 +165,7 @@ Evaluating (run 1/1)
 │                                             │
 ╰─────────────────────────────────────────────╯
 
-Results saved to ~/.cache/palace/results/EuropeanCapitals.jsonl
+Results saved to ~/.cache/palace/results/eval.jsonl
 ```
 
 ## Step 7: Interpret the Results
