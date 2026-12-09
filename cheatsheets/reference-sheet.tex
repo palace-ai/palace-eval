@@ -200,41 +200,47 @@ Each constraint has \mono{type} (checker name) and \mono{params} (checker argume
 
 Agentic benchmarks run an LLM agent inside a Docker container with tools. The agent can execute commands, read/write files, browse the web. Your \mono{verify.py} script checks whether it succeeded.
 
-\important{You need to provide:} (1) \mono{info.json} with \mono{env} config, (2) \mono{tasks.json} with \mono{seed\_args} and \mono{expected\_outcome}, (3) \mono{environment/seed.py} to set up the container, (4) \mono{environment/verify.py} to evaluate the result.
+\important{You need to provide:} (1) \mono{info.json} with evaluation metadata, (2) \mono{environment/spec.json} with runtime config, (3) \mono{tasks.json} with \mono{seed\_args} and \mono{expected\_outcome}, (4) \mono{environment/seed.py} to set up the container, (5) \mono{environment/verify.py} to evaluate the result.
 
 In \mono{tasks.json}, agentic tasks use these additional fields:
 
-\mono{env} --- which environment to use (required if \mono{info.json} defines multiple environments).
+\mono{env} --- which environment to use (required when the tasklist defines multiple environments via \mono{environment/<name>/spec.json}).
 
 \mono{seed\_args} --- arbitrary dict passed to \mono{seed.py} as its first argument. Put setup data here (source code, commit hashes, configs).
 
 \mono{expected\_outcome} --- arbitrary dict passed to \mono{verify.py} as its first argument. Put success criteria here (test commands, expected flags, assertions).
 
-\sectionheader{AGENTIC --- INFO.JSON ENV CONFIG}
+\sectionheader{AGENTIC --- ENVIRONMENT SPEC.JSON}
 
-The \mono{env} key (\textbf{required} for Agentic) maps environment names to Docker specs:
+Runtime config lives in \mono{environment/spec.json} (info.json carries evaluation metadata only):
 
 \begin{lstlisting}
-"env": {"default": {
-  "image": "python:3.11-slim",
+{
+  "machines": {"agent": {
+    "image": "python:3.11-slim",
+    "networks": ["external"],
+    "resources":{"memory":"4g","cpus":2}}},
+  "networks": {"external":{"internet":true}},
   "tools": ["bash","read","write","edit",
             "grep","glob","ls"],
-  "resources":{"memory":"4g","cpus":2.0,
-               "network":false},
   "custom_tools":["tools/query_db.py"],
   "agent_instructions":"You are a coding assistant."
-}}
+}
 \end{lstlisting}
 
-\mono{image} --- Docker image (public or custom with Dockerfile in \mono{environment/}).
+\mono{image} --- Docker image (public, or \mono{./Dockerfile} to build from \mono{environment/}).
 
 \mono{tools} --- built-in tools: \note{bash, read, write, edit, grep, glob, ls, web\_fetch, web\_search}. Set \mono{[]} for custom-tools-only.
 
-\mono{resources} --- container limits: \mono{memory} (e.g. ``4g'', ``512m''), \mono{cpus} (e.g. 2.0), \mono{network} (true/false).
+\mono{networks} --- network definitions: \mono{\{"external": \{"internet": true\}\}} attaches machines that need internet or hostname access.
+
+\mono{machines.<name>.resources} --- container limits: \mono{memory} (e.g. ``4g'', ``512m''), \mono{cpus} (e.g. 2), \mono{pids}.
 
 \mono{custom\_tools} --- array of paths to tool files relative to \mono{environment/}.
 
 \mono{agent\_instructions} --- system prompt prepended to the agent's context.
+
+\mono{agent\_machine} --- machine the agent runs on (defaults to the machine named \mono{agent}).
 
 \sectionheader{AGENTIC --- SEED.PY}
 
@@ -253,8 +259,8 @@ async def seed(seed_args, container):
     if rc != 0:
         raise RuntimeError(f"Setup failed: {output}")
 
-    # Start a companion service
-    await container.start_companion(
+    # Start an additional machine (companion service)
+    await container.start_machine(
         image="postgres:15",
         hostname="db", memory="512m")
 \end{lstlisting}
@@ -310,35 +316,40 @@ async def execute(args, context):
 await container.read(path)         -> str
 await container.write(path, bytes) -> None
 await container.exec(cmd, timeout) -> (int, str)
-await container.start_companion(image, hostname, mem)
+await container.start_machine(image, hostname, memory)
 \end{lstlisting}
 
 \important{Remember:} \mono{write()} takes bytes --- always use \mono{.encode()}. \mono{read()} returns str.
 
 \sectionheader{MULTI-ENVIRONMENT TASKLISTS}
 
-When different tasks need different Docker images, define multiple entries in \mono{env}. Each task \textbf{must} then specify which environment it uses via an \mono{env} field:
+When different tasks need different Docker images, declare one spec per environment directory. Each task \textbf{must} then specify which environment it uses via an \mono{env} field:
 
 \begin{lstlisting}
-// info.json:
-"env": {
-  "python-django":{"image":"swe:django",...},
-  "js-express":{"image":"swe:express",...}
-}
+// environment/ layout:
+environment/
++-- python-django/
+|   +-- spec.json   // image: swe:django
++-- js-express/
+|   +-- spec.json   // image: swe:express
++-- seed.py         // shared
++-- verify.py       // shared
 // tasks.json:
 [{"id":"t1","env":"python-django",...},
  {"id":"t2","env":"js-express",...}]
 \end{lstlisting}
 
+\note{A single \mono{environment/spec.json} needs no \mono{env} field in tasks --- it applies to all tasks.}
+
 \note{Images are pulled lazily on first use --- hundreds of unique environments are fine.}
 
 \sectionheader{COMPANION CONTAINERS}
 
-For tasks needing background services (databases, web servers, APIs), use \mono{container.start\_companion()} in \mono{seed.py}. Each companion runs as a separate Docker container on an internal network. The agent reaches it by \textbf{hostname} (e.g. \mono{http://web:8080}, \mono{postgresql://db:5432}).
+For tasks needing background services (databases, web servers, APIs), use \mono{container.start\_machine()} in \mono{seed.py}. Each machine runs as a separate Docker container. The agent reaches it by \textbf{hostname} (e.g. \mono{http://web:8080}, \mono{postgresql://db:5432}).
 
-Parameters: \mono{image} (Docker image), \mono{hostname} (network alias), \mono{memory} (limit). Multiple companions allowed. Destroyed automatically with the environment.
+Parameters: \mono{image} (Docker image), \mono{hostname} (network alias), \mono{memory} (limit). Multiple machines allowed. Destroyed automatically with the environment.
 
-The agent's \mono{network} resource must be \mono{true} to reach companions.
+The agent's machine must be attached to a network that reaches the service (e.g. \mono{"networks": ["external"]} with \mono{"external": \{"internet": true\}} in \mono{spec.json}).
 
 \sectionheader{IMPORTANT RULES \& GOTCHAS}
 
@@ -346,7 +357,7 @@ The agent's \mono{network} resource must be \mono{true} to reach companions.
 
 \bull All \mono{id} values must be unique across the entire tasklist
 
-\bull Agentic \mono{info.json} \textbf{must} have the \mono{env} key --- omitting it causes a crash
+\bull Agentic runtime config lives in \mono{environment/spec.json} --- \mono{info.json} carries evaluation metadata only
 
 \bull \mono{seed.py}, \mono{verify.py}, and tool \mono{execute()} must be \textbf{async def}
 

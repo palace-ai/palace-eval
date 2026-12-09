@@ -121,12 +121,10 @@ For benchmarks not on HuggingFace, or when you need custom processing logic.
 
 ### Location Convention
 
-```
-palace-eval/src/palace/data_utils/{benchmark_name}_dataset/
-├── __init__.py           # Empty
-├── create_dataset.py     # Generator script
-└── (source data files)   # Optional: local data
-```
+The generator script is standalone: place `create_dataset.py` anywhere (e.g.
+next to your source data) and run it directly. It writes the generated tasklist
+to `~/.cache/palace/tasklists/{name}/` via
+`palace.utils.paths.TASKLISTS_PATH`.
 
 ### Minimal Template
 
@@ -320,16 +318,10 @@ Set `"inline_attachment": true` in the download config. The content from the spe
 ## Running Your Generator
 
 ```bash
-cd palace-eval
-python -m palace.data_utils.my_benchmark_dataset.create_dataset
-```
-
-Or if standalone:
-```bash
 python create_dataset.py
 ```
 
 Output goes to `~/.cache/palace/tasklists/{name}/`. Verify with:
 ```bash
-python .kiro/skills/palace-tasklist-creator/scripts/validate_tasklist.py ~/.cache/palace/tasklists/{name}
+python skills/palace-tasklist-creator/scripts/validate_tasklist.py ~/.cache/palace/tasklists/{name}
 ```
