@@ -278,9 +278,10 @@ Agentic evaluation tracks additional metrics:
 | Metric | Description |
 |--------|-------------|
 | `accuracy` | Fraction of tasks passed |
-| `avg_steps` | Average ReAct loop iterations |
-| `avg_tool_calls` | Average tool invocations per task |
-| `avg_duration_seconds` | Average wall-clock time per task |
+| `avg_steps` | Average ReAct loop iterations per task — present only if the tasklist's verify function returns `steps` in its metrics dict |
+| `avg_tool_calls` | Average tool invocations per task — present only if the tasklist's verify function returns `tool_calls` in its metrics dict |
+
+The `avg_*` keys are emitted by `AgenticTask.aggregate()` from the metrics dict returned by the tasklist's verify function, so they appear under `metrics.task_type` in the result JSON only when the verify function reports those keys; otherwise `metrics.task_type` contains only `accuracy`. (A verify function that reports `duration_seconds` yields `avg_duration_seconds`.) The bundled verify template returns a bare boolean (no `metrics` dict), so in practice `metrics.task_type` contains just `accuracy` for tasklists built from the template. `metrics.agent` stays empty unless the agent reports `n_steps`/`n_toolcalls` execution stats.
 
 ## Running Agentic Evaluations
 
@@ -305,7 +306,7 @@ PALACE supports several agentic benchmarks:
 | SWE-bench | Real GitHub issue resolution in Python repositories |
 | CyBench | Capture-the-flag security challenges |
 
-These require downloading via conversion scripts — see their documentation in `palace-eval/src/palace/data_utils/`.
+These are not available via `palace download` — the conversion scripts that generated them were removed from the repository. They are distributed through the [JRC AI HuggingFace organisation](https://huggingface.co/jrc-ai); if a tasklist is not yet available for download, ask the maintainers for access.
 
 ## Common Patterns
 

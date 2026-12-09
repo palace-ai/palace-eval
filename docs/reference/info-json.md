@@ -121,7 +121,7 @@ List of input data types present in the tasklist's tasks. Auto-detected by `pala
 {"input_modalities": ["text", "image"]}
 ```
 
-Supported values: `"text"`, `"image"`, `"video"`, `"audio"`. PDF attachments count as `"text"` (auto-extracted by PALACE). If `input_modalities` already exists in `info.json` (e.g., custom tasklists), `palace download` preserves the existing value.
+Supported values: `"text"`, `"image"`, `"video"`, `"audio"`. PDF attachments count as `"text"` for modality reporting (they don't add an extra modality) but are not sent to the model. If `input_modalities` already exists in `info.json` (e.g., custom tasklists), `palace download` preserves the existing value.
 
 !!! note "Backward compatibility"
     The legacy `modalities` key is still read as `input_modalities` if the new key is absent.
@@ -256,14 +256,11 @@ A tasklist with image attachments (auto-detected by `palace download`):
 
 ```json
 {
-    "name": "VLSBench",
-    "id": "Foreshhh/vlsbench",
-    "task_type": "Classification",
+    "name": "Humanity's Last Exam",
+    "id": "cais/hle",
+    "task_type": "QA",
     "input_modalities": ["text", "image"],
-    "output_modalities": ["text"],
-    "task_type_fields": {
-        "labels": [...]
-    }
+    "output_modalities": ["text"]
 }
 ```
 
