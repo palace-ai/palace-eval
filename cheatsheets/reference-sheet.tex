@@ -303,6 +303,7 @@ TOOL = {"name": "lookup_user",
     }, "required": ["user_id"]}}
 
 async def execute(args, context):
+    container = context["container"]
     db = json.loads(await container.read("/data.json"))
     user = db.get(args["user_id"])
     if not user:

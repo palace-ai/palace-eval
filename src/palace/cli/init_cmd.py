@@ -230,7 +230,7 @@ async def verify(expected_outcome, agent_answer, ctx):
     """
     # Example: check if expected file exists with correct content
     # try:
-    #     actual = (await ctx.read(expected_outcome["file_path"])).decode()
+    #     actual = await ctx.read(expected_outcome["file_path"])
     #     if actual.strip() == expected_outcome["content"].strip():
     #         return {"is_correct": True, "reasoning": "Content matches"}
     #     return {"is_correct": False, "reasoning": "Content mismatch"}

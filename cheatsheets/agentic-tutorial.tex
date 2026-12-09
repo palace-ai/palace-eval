@@ -243,6 +243,7 @@ TOOL = {
 
 
 async def execute(args, context):
+    container = context["container"]
     flag = args["flag"]
     await container.write(
         "/app/submitted_flag.txt",
