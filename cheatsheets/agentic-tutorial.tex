@@ -271,13 +271,16 @@ Companion machines can be provided two ways:
 \end{lstlisting}
 
 \begin{lstlisting}
-# Directory structure:
+# Directory structure (multi-env: the Dockerfile must live in the
+# same per-env directory as the spec.json that references it):
 environment/
 +-- seed.py
 +-- verify.py
-+-- Dockerfile          <- agent machine image
-+-- tools/
-    +-- submit_flag.py
++-- python-target/
+    +-- spec.json
+    +-- Dockerfile      <- agent machine image
+    +-- tools/
+        +-- submit_flag.py
 \end{lstlisting}
 
 \note{Option B makes the tasklist fully self-contained --- anyone can run it without pre-building images. Prefer this for shared/published benchmarks.}

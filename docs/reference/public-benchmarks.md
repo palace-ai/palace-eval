@@ -137,7 +137,7 @@ American Invitational Mathematics Examination problems (2025 edition).
 
 #### MGSM
 
-Multilingual Grade School Math — arithmetic word problems in 10 languages upstream. `palace download MGSM` ships the English config (`en`) only.
+Multilingual Grade School Math — arithmetic word problems in 11 languages upstream. `palace download MGSM` ships the English config (`en`) only.
 
 - **Source**: [juletxara/mgsm](https://huggingface.co/datasets/juletxara/mgsm)
 - **Verification**: Custom verificator (numeric comparison)
