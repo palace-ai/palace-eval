@@ -95,13 +95,15 @@ Evaluating (run 1/1)
 [3/10] SimpleQA_2 ✗
 ...
 
-╭─ Evaluation Report ──────────────────────────────────╮
-│  🤖 gpt-4o:                                          │
-│  on 📜 SimpleQA                                      │
-│                                                      │
-│  8 / 10 (80%) tasks completed successfully.          │
-│  Total time: 45.2s                                   │
-╰──────────────────────────────────────────────────────╯
+╭─ Evaluation Report ──────────────────────────╮
+│                                              │
+│  🤖 gpt-4o on 📜 SimpleQA                    │
+│                                              │
+│  📊 8 correct, 2 incorrect (80% accuracy)    │
+│  ⏱️  Time: 45.2s compute, 45.2s wall          │
+│  🔢 Tokens: N/A (not supported by endpoint)  │
+│                                              │
+╰──────────────────────────────────────────────╯
 ```
 
 ## Step 4: View Results
@@ -136,6 +138,8 @@ Each evaluation run produces a JSON object with:
         "evaluated_count": 10,
         "correct_count": 8,
         "skipped_count": 0,
+        "error_count": 0,
+        "unsupported_count": 0,
         "accuracy": 0.8,
         "task_type": {},
         "agent": {},
