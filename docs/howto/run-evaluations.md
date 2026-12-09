@@ -116,14 +116,14 @@ See [Model Adapters](model-adapters.md) for the full adapter reference.
 | Parameter | Type | Description | Default |
 |-----------|------|-------------|---------|
 | `run_name` | str | Name for this evaluation run | Required |
-| `output_folder` | str | Output directory | Required |
+| `output_folder` | str | Output directory for results | None (`~/.cache/palace/results/`) |
 | `url` | str | API endpoint URL | Required |
 | `token` | str | API authentication token | None |
 | `name` | str | Model name | Required |
 | `tasklist` | str | Name of the benchmark | Required |
 | `limit` | int | Maximum tasks to run | None (all) |
 | `runs_per_configuration` | int | Number of runs | 1 |
-| `endpoint_type` | str | `"auto"`, `"openai"`, `"anthropic"`, `"azure"`, or `"mcp"` | `"auto"` |
+| `endpoint_type` | str | `"openai"`, `"anthropic"`, `"azure"`, or `"mcp"` | Auto-detected from the model name if omitted |
 | `io_adapter` | dict | I/O adapter config (see [Model Adapters](model-adapters.md)) | None |
 | `on_task_complete` | callable | Callback invoked after each task with `(current, total)` for progress tracking | None |
 
