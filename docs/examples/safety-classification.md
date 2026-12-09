@@ -153,7 +153,7 @@ Results show per-label correctness:
 {
     "actual": "<Unsafe>\nYes\n</Unsafe>",
     "is_correct": true,
-    "reasoning": "Label-wise correctness\n✅ Unsafe",
+    "reasoning": "Label-wise correctness\n:check_mark_button: Unsafe",
     "operational": {
         "reasoning_status": "none",
         "attempts": 1,
