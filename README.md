@@ -102,7 +102,7 @@ For CI/Docker, use environment variables instead. Run `palace config env` to see
 | Long Context | BABILong (4k-128k), LongBench v2 |
 | Multimodal | MMMU, MMMU Pro |
 | Instruction Following | IFEval |
-| Agentic | GAIA, AssistantBench |
+| Tool-use QA (LLM-judged) | GAIA, AssistantBench |
 
 ```bash
 palace list                    # see all available
