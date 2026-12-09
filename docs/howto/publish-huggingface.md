@@ -14,7 +14,7 @@ Ensure your tasklist is complete and tested:
 
 ```bash
 # Verify the tasklist works
-palace run MyBenchmark -l 5
+palace run MyBenchmark -m gpt-4o -l 5
 ```
 
 Your tasklist directory should contain:
@@ -136,7 +136,7 @@ palace download MyBenchmark
 Run evaluation:
 
 ```bash
-palace run MyBenchmark
+palace run MyBenchmark -m gpt-4o
 ```
 
 ## Task Type

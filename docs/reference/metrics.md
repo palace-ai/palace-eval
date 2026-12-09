@@ -51,6 +51,20 @@ Always present regardless of task type.
 | `error_count` | int | Tasks that failed with infrastructure/agent errors (excluded from accuracy) |
 | `unsupported_count` | int | Tasks skipped due to model capability limitations (excluded unless `penalize_unsupported`) |
 | `accuracy` | float | `correct_count / evaluated_count` (0.0 to 1.0). Skipped tasks are excluded from the denominator. |
+| `judge` | object | Present only when judge statistics were recorded. See below. |
+| `per_group` | object | Present only when tasks carry a `group` field. Maps each group name to the same aggregate structure as `metrics.task_type`, computed over that group's tasks only. |
+
+#### Judge Metrics (`metrics.judge`)
+
+Emitted when the run used an LLM judge (QA / Criteria Evaluation) and any judge
+token usage or compute time was recorded:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `input_tokens` | int \| null | Input tokens consumed by judge verification calls |
+| `output_tokens` | int \| null | Output tokens consumed by judge verification calls |
+| `total_tokens` | int \| null | Sum of input and output judge tokens |
+| `compute_seconds` | float | Wall-clock seconds spent in judge verification |
 
 ### Task-Type Metrics (`task_type`)
 

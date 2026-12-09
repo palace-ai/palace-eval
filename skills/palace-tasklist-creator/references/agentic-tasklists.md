@@ -94,6 +94,16 @@ async def seed(seed_args, container):
 
 Evaluates the agent's work after it finishes. Called once per task.
 
+### VERIFY_PATHS
+
+If the tasklist is evaluated with `--untrusted-agent`, the environment is destroyed and recreated before verification. Declare the paths the verifier needs (agent deliverables) at the top of `verify.py`:
+
+```python
+VERIFY_PATHS = ["/workspace/answer.json", "/workspace/results"]
+```
+
+Only these paths are downloaded from the agent environment and made available to verification. Default if not declared: `["/workspace"]`. Every path `verify.py` inspects must be declared, otherwise the run fails to verify correctly in untrusted-agent mode.
+
 ### Signature (MUST be async)
 
 ```python

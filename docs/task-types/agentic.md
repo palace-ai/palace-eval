@@ -256,6 +256,24 @@ Timeout outcomes are excluded from the accuracy denominator. If long-running
 tasks routinely hit the 3 h agent timeout, consider whether the tasklist's
 instances are oversized for the model rather than raising the budget.
 
+### VERIFY_PATHS
+
+When running with `--untrusted-agent`, the environment is destroyed and
+recreated before verification, so the verifier only has access to paths
+explicitly declared as agent deliverables. Declare them at the top of
+`environment/verify.py` (or a per-environment `environment/<env>/verify.py`):
+
+```python
+VERIFY_PATHS = ["/workspace/answer.json", "/workspace/results"]
+```
+
+Only these paths are downloaded from the agent environment and made available
+to the verification step. The default is `["/workspace"]`. If none of the
+declared paths can be downloaded from the agent environment, the task fails
+with a deliverable error and is recorded as an infrastructure failure
+(excluded from the accuracy denominator). Correctness of `--untrusted-agent`
+runs therefore depends on `verify.py` declaring every path it inspects.
+
 ### Example: Partial Credit
 
 ```python

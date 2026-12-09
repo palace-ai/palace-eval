@@ -11,7 +11,7 @@ Quick reference materials for creating PALACE tasklists.
 
 ## Compatibility
 
-These cheatsheets are compatible with **palace-eval 1.0.x**. Check the version note in the PDF header to ensure you're using documentation that matches your installed version.
+These cheatsheets are compatible with **palace-eval 1.4.x**. Check the version note in the PDF header to ensure you're using documentation that matches your installed version.
 
 ## Building from Source
 

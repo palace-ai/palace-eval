@@ -53,7 +53,7 @@ palace config
 | `concurrency` | `PALACE_CONCURRENCY` | Parallel tasks (default: 25) |
 | `huggingface_token` | `HUGGINGFACE_TOKEN` | For gated datasets |
 | `github_token` | `GITHUB_TOKEN` | For higher rate limits |
-| `gitlab_token` | `GITLAB_TOKEN` | For publishing to GitLab package registries |
+| `gitlab_token` | `GITLAB_TOKEN` | For listing/downloading tasklists from GitLab sources |
 | `vivarium_url` | `VIVARIUM_URL` | Remote Vivarium URL |
 
 Priority: CLI flags > environment variables > config file
