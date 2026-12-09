@@ -176,6 +176,8 @@ Each task specifies:
 Sets up the environment before the agent runs:
 
 ```python
+from collections.abc import Awaitable
+
 def seed(args: dict | None, env) -> None | Awaitable[None]:
     """Seed the environment for a task.
 
@@ -270,9 +272,14 @@ instances are oversized for the model rather than raising the budget.
 ### Example: Partial Credit
 
 ```python
+import re
+
 async def verify(expected: dict, answer: str, env) -> dict:
     exit_code, output = await env.exec("cd /workspace && pytest --tb=short -q")
-    tests_passed = sum(1 for line in output.splitlines() if "PASSED" in line)
+    # pytest -q prints progress dots, not per-test PASSED lines; the count is
+    # only in the summary line ("5 passed, 1 failed in 0.12s").
+    m = re.search(r"(\d+) passed", output)
+    tests_passed = int(m.group(1)) if m else 0
     total_tests = expected["total_tests"]
     score = tests_passed / total_tests
 

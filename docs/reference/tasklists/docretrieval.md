@@ -72,7 +72,8 @@ Each task includes:
 `documents` and `topic` are not recognised task fields: `Task.from_dict`
 carries any extra keys verbatim in the task's `custom_fields`, and the
 evaluation itself only uses `objective`, `expected`, `references` (via the
-LLM judge) and `difficulty` for reporting.
+LLM judge); `difficulty` is carried on the task but not used by the
+evaluation.
 
 ### Question Characteristics
 
