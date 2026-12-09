@@ -101,7 +101,7 @@ Evaluating (run 1/1)
 │                                              │
 │  📊 8 correct, 2 incorrect (80% accuracy)    │
 │  ⏱️  Time: 45.2s compute, 45.2s wall          │
-│  🔢 Tokens: N/A (not supported by endpoint)  │
+│  🔢 Tokens: 5,225 (4,210 in / 1,015 out)     │
 │                                              │
 ╰──────────────────────────────────────────────╯
 ```
