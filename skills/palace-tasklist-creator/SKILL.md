@@ -96,13 +96,13 @@ Binary files (images) are sent as multimodal attachments.
 Run the structural validation script:
 
 ```bash
-python .kiro/skills/palace-tasklist-creator/scripts/validate_tasklist.py /path/to/your/tasklist
+python skills/palace-tasklist-creator/scripts/validate_tasklist.py /path/to/your/tasklist
 ```
 
 For **Agentic tasklists**, also run the smoke test to verify the infrastructure actually bootstraps (requires Docker + vivarium SDK):
 
 ```bash
-python .kiro/skills/palace-tasklist-creator/scripts/smoke_test_tasklist.py /path/to/your/tasklist --task-limit 2
+python skills/palace-tasklist-creator/scripts/smoke_test_tasklist.py /path/to/your/tasklist --task-limit 2
 ```
 
 The smoke test registers specs, builds/pulls images, creates environments, runs seed.py, and attempts verify.py — all without needing an LLM. It catches Dockerfile errors, broken seed scripts, missing files, and unreachable machines.
