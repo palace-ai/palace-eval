@@ -143,7 +143,6 @@ Tasks specify which environment to use via the `"env"` field:
     "format_version": "1.0",
     "task_type": "Agentic",
     "category": "Skills",
-    "subcategory": "Tool Use",
     "subcategory": "Tool Use"
 }
 ```
