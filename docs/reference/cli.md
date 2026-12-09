@@ -144,6 +144,12 @@ palace run NAME -m MODEL [options]
 | `--name` | `eval` | Run name for output file |
 | `--runs` | 1 | Number of evaluation runs |
 | `--agentic` | Auto | Force agentic execution via Vivarium |
+| `--harness, -h` | `omp` | Agent harness for Vivarium: `builtin`, `pi`, or `omp` |
+| `-e, --endpoint-type` | Auto | API type: `openai`, `anthropic`, `azure`, or `mcp`. Auto-detected from model name if omitted |
+| `-p, --param KEY=VALUE` | None | Extra model parameter (e.g. `-p temperature=0.5`). Repeatable; values parsed as JSON literals |
+| `--vivarium-url` | From config | Vivarium service URL (defaults to `vivarium_url` config / `VIVARIUM_URL` env) |
+| `--keep-last-env` | False | Keep the last agentic environment alive for debugging |
+| `--untrusted-agent` | False | Hardened mode: destroy and recreate agent environment before verification |
 | `-y, --yes` | False | Auto-confirm prompts |
 
 ### Examples

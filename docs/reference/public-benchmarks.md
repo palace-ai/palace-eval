@@ -137,7 +137,7 @@ American Invitational Mathematics Examination problems (2025 edition).
 
 #### MGSM
 
-Multilingual Grade School Math — arithmetic word problems in 10 languages.
+Multilingual Grade School Math — arithmetic word problems in 10 languages upstream. `palace download MGSM` ships the English config (`en`) only.
 
 - **Source**: [juletxara/mgsm](https://huggingface.co/datasets/juletxara/mgsm)
 - **Verification**: Custom verificator (numeric comparison)
@@ -183,7 +183,7 @@ Multilingual MMLU — multiple-choice questions across languages.
 
 #### Belebele
 
-Reading comprehension in 122 languages — 4-choice multiple-choice questions.
+Reading comprehension in 122 languages upstream — 4-choice multiple-choice questions. `palace download Belebele` ships the English config (`eng_Latn`) only.
 
 - **Source**: [facebook/belebele](https://huggingface.co/datasets/facebook/belebele)
 - **Verification**: Exact match (Classification with dynamic classes)
