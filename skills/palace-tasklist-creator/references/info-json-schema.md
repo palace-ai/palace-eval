@@ -109,7 +109,7 @@ When no `classes` array is provided at tasklist level, each task provides its ow
 
 - Dimension weights should sum to 1.0
 - Criterion weights within a dimension should sum to 1.0
-- The LLM judge assigns a gap score (0-5) per AB/BA comparison; scores combine to a per-criterion score in the range \u221210\u2026+10
+- The LLM judge assigns a gap score (0-5) per AB/BA comparison; scores combine to a per-criterion score in the range −10…+10
 
 ### Instruction Following
 

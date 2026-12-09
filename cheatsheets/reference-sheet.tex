@@ -33,7 +33,7 @@ The \mono{task\_type} field in \mono{info.json} determines how the model's outpu
 
 \tasktype{Classification} --- You want the model to assign labels from a fixed set of classes. Verification is exact match. Best for safety classification, topic tagging, sentiment analysis, multiple-choice.
 
-\tasktype{Criteria Evaluation} --- You want the model to generate a long-form report or essay, scored on multiple quality dimensions. The judge assigns a gap score (0--5) per AB/BA comparison; the two gaps combine into a per-criterion score ($-10$dots$+10$). Best for research reports, creative writing, summarization quality.
+\tasktype{Criteria Evaluation} --- You want the model to generate a long-form report or essay, scored on multiple quality dimensions. The judge assigns a gap score (0--5) per AB/BA comparison; the two gaps combine into a per-criterion score ($-10$\ldots$+10$). Best for research reports, creative writing, summarization quality.
 
 \tasktype{Instruction Following} --- You want to test if the model follows format constraints (word count, forbidden words, required endings). Verification is fully programmatic --- no LLM judge. Best for format compliance testing.
 

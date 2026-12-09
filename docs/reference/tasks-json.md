@@ -237,7 +237,7 @@ Images are sent to the model using the OpenAI Vision API format (base64-encoded)
 ```
 Audio is sent using the OpenAI `input_audio` content part format (base64-encoded). The model must support audio input; models that cannot accept audio receive a text placeholder (`"[audio attachment not supported]"`) instead, and the task still runs.
 
-**Unsupported attachments** (video, PDF, etc.):
+### Unsupported attachments (video, PDF, etc.)
 How unsupported attachments are handled depends on the agent type: for API agents, unsupported parts (video, PDF) are silently dropped and the task runs without them; MCP agents skip the task with `skip_reason="unsupported_attachment"`. Video files (`.mp4`, `.webm`, etc.) are detected for modality reporting but not yet supported by major LLM APIs in chat completions. See [Evaluation Pipeline](../concepts/evaluation-pipeline.md) for details.
 
 **Directory structure:**

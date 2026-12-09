@@ -63,7 +63,7 @@ Each task includes:
     "objective": "What three specific actions must a provider carry out to estimate and secure the training compute (in FLOP) required for a general-purpose AI model, and which EU document supports each of these actions?",
     "expected": "1. **Check the model against the EU's training-compute threshold** – the model must have a training compute greater than 10^23 FLOP to be regarded as a general-purpose AI model.\n2. **Estimate the training compute before the large pre-training run** – the provider must calculate the expected cumulative compute prior to starting training.\n3. **Secure the required compute through the EU's AI-Factories/Gigafactories infrastructure** – the estimated compute is used to obtain dedicated access to AI-Factories.",
     "references": "- **Guidelines GPAI Models** – Paragraph 17 states the indicative criterion...\n- **AI Continent Action Plan** – Paragraph 31-32 explains that providers must...\n- **AI in Science Strategy** – Section 3.2 (Compute) notes that...",
-    "documents": ["Guidelines GPAI Models.pdf", "AI Continent Action Plan.pdf", "AI in Science Strategy.pdf"],
+    "attachments": ["Guidelines GPAI Models.pdf", "AI Continent Action Plan.pdf", "AI in Science Strategy.pdf"],
     "topic": "Standardised estimation and monitoring of training compute (FLOP) for AI models.",
     "difficulty": "DocRetrieval-ai_DocRetrieval-ai_30"
 }
