@@ -176,40 +176,44 @@ Each task specifies:
 Sets up the environment before the agent runs:
 
 ```python
-def seed(container, args: dict) -> None:
+def seed(args: dict | None, env) -> None | Awaitable[None]:
     """Seed the environment for a task.
-    
+
     Args:
-        container: Vivarium container with exec/read/write methods
-        args: The task's seed_args from tasks.json
+        args: The task's seed_args from tasks.json (can be None)
+        env: Vivarium environment with async exec/read/write methods
     """
     # Example: create initial files, populate databases, etc.
-    if "initial_file" in args:
-        container.write("/workspace/input.txt", args["initial_file"])
+    if args and "initial_file" in args:
+        return env.write("/workspace/input.txt", args["initial_file"])
 ```
+
+`seed` may be synchronous or `async`; the runner passes the environment
+positionally as `seed(seed_args, env)` and awaits the result if it is a
+coroutine.
 
 ### verify.py
 
 Checks correctness after the agent finishes:
 
 ```python
-def verify(expected: dict, answer: str, container) -> bool | dict:
+async def verify(expected: dict, answer: str, env) -> bool | dict:
     """Verify the task outcome.
-    
+
     Args:
         expected: The task's expected_outcome from tasks.json
         answer: The agent's final response
-        container: Vivarium container to inspect final state
-        
+        env: Vivarium environment to inspect final state
+
     Returns:
         bool: True if correct, False otherwise
         dict: {"is_correct": bool, "reasoning": str, "metrics": dict}
     """
     file_path = expected.get("file_path")
     expected_content = expected.get("expected_content")
-    
+
     try:
-        actual = container.read(file_path)
+        actual = await env.read(file_path)
         return actual.strip() == expected_content.strip()
     except Exception as e:
         return {"is_correct": False, "reasoning": f"File not found: {e}"}
@@ -225,10 +229,17 @@ def verify(expected: dict, answer: str, container) -> bool | dict:
 | `float` (0.0–1.0) | Partial credit; ≥1.0 is correct |
 | `dict` | Full control: `is_correct`, `reasoning`, `metrics` |
 
+`verify` may be a plain function or a coroutine function; the runner calls
+it as `verify(expected_outcome, answer, env)` and awaits the result if it is
+awaitable. The environment's `exec`/`read`/`write` methods are always
+`async` — use `await` (i.e. `await env.exec(cmd)` returns `(exit_code,
+output)`, `await env.read(path)` returns the file content,
+`await env.write(path, content)` writes bytes).
+
 ### Infrastructure Errors vs Incorrect Answers
 
-Exceptions raised while `verify.py` inspects the container (via
-`container.exec`/`read`/`write`) are classified automatically:
+Exceptions raised while `verify.py` inspects the environment (via
+`env.exec`/`read`/`write`) are classified automatically:
 
 - **Infrastructure failures** — HTTP 5xx (e.g. 504 gateway timeout from the
   orchestrator), connection errors, read timeouts, and task-budget timeouts —
@@ -259,8 +270,9 @@ instances are oversized for the model rather than raising the budget.
 ### Example: Partial Credit
 
 ```python
-def verify(expected: dict, answer: str, container) -> dict:
-    tests_passed = run_test_suite(container)
+async def verify(expected: dict, answer: str, env) -> dict:
+    exit_code, output = await env.exec("cd /workspace && pytest --tb=short -q")
+    tests_passed = sum(1 for line in output.splitlines() if "PASSED" in line)
     total_tests = expected["total_tests"]
     score = tests_passed / total_tests
 
@@ -313,12 +325,12 @@ These are not available via `palace download` — the conversion scripts that ge
 ### Database Verification
 
 ```python
-def verify(expected: dict, answer: str, container) -> dict:
+async def verify(expected: dict, answer: str, env) -> dict:
     # Query final database state
-    result = container.exec("sqlite3 /data/app.db 'SELECT * FROM orders'")
+    exit_code, output = await env.exec("sqlite3 /data/app.db 'SELECT * FROM orders'")
 
     # Parse and compare
-    rows = parse_sqlite_output(result.stdout)
+    rows = parse_sqlite_output(output)
     expected_rows = expected["expected_orders"]
 
     return {
@@ -330,12 +342,12 @@ def verify(expected: dict, answer: str, container) -> dict:
 ### File Diff Verification
 
 ```python
-def verify(expected: dict, answer: str, container) -> dict:
+async def verify(expected: dict, answer: str, env) -> dict:
     # Read generated file
-    actual = container.read(expected["output_file"])
+    actual = await env.read(expected["output_file"])
 
     # Compare against reference (from verify_files/)
-    reference = container.read(f"/verify_files/{expected['reference_file']}")
+    reference = await env.read(f"/verify_files/{expected['reference_file']}")
 
     # Use diff for comparison
     import difflib
@@ -348,17 +360,17 @@ def verify(expected: dict, answer: str, container) -> dict:
 ### Test Suite Verification
 
 ```python
-def verify(expected: dict, answer: str, container) -> dict:
-    # Run pytest in container
-    result = container.exec("cd /workspace && pytest --tb=short")
+async def verify(expected: dict, answer: str, env) -> dict:
+    # Run pytest in the environment
+    exit_code, output = await env.exec("cd /workspace && pytest --tb=short")
 
     # Parse test results
-    passed = "passed" in result.stdout and "failed" not in result.stdout
+    passed = "passed" in output and "failed" not in output
 
     return {
         "is_correct": passed,
-        "reasoning": result.stdout[-500:],  # Last 500 chars of output
-        "metrics": {"exit_code": result.returncode},
+        "reasoning": output[-500:],  # Last 500 chars of output
+        "metrics": {"exit_code": exit_code},
     }
 ```
 

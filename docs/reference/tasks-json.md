@@ -267,6 +267,9 @@ tasklist/
 }
 ```
 
+Any key outside the fields listed above (here `documents`) is carried
+verbatim in the task's `custom_fields`; PALACE itself does not read it.
+
 ### Classification Task
 
 ```json
