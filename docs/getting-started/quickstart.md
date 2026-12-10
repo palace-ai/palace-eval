@@ -90,9 +90,9 @@ Evaluating (run 1/1)
 📜 on tasklist SimpleQA
 ⚖️  judge gpt-4o
 
-[1/10] SimpleQA_0: ✓ (1.2s)
-[2/10] SimpleQA_1: ✓ (0.9s)
-[3/10] SimpleQA_2: ✗ (0.5s)
+[1/10] SimpleQA_0: ✓ (2.1s)
+[2/10] SimpleQA_1: ✓ (1.8s)
+[3/10] SimpleQA_2: ✗ (2.4s)
 ...
 
 ╭─ Evaluation Report ──────────────────────────╮
@@ -101,7 +101,7 @@ Evaluating (run 1/1)
 │                                              │
 │  📊 8 correct, 2 incorrect (80% accuracy)    │
 │  ⏱️  Time: 45.2s compute, 45.2s wall          │
-│  🔢 Tokens: 5,225 (4,210 in / 1,015 out)     │
+│  🔢 Tokens: N/A (not supported by endpoint)  │
 │                                              │
 ╰──────────────────────────────────────────────╯
 ```
@@ -146,7 +146,7 @@ Each evaluation run produces a JSON object with:
         "operational": {
             "reasoning_status": "none",
             "timing": {"total_seconds": 44.8, "wall_seconds": 45.2},
-            "tokens": {"input_tokens": 4210, "output_tokens": 1015, "total_tokens": 5225},
+            "tokens": {"input_tokens": null, "output_tokens": null, "total_tokens": null},
             "attempts": {"total": 10, "max": 1}
         }
     },

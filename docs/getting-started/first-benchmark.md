@@ -149,11 +149,11 @@ You'll see output like:
 Evaluating (run 1/1)
 🤖 agent  gpt-4o
 📜 on tasklist EuropeanCapitals
-⚖️  judge gpt-4o
+⚖️  judge gpt-4o
 
-[1/5] capitals_001: ✓ (1.0s)
-[2/5] capitals_002: ✓ (0.9s)
-[3/5] capitals_003: ✓ (1.1s)
+[1/5] capitals_001: ✓ (1.2s)
+[2/5] capitals_002: ✓ (1.1s)
+[3/5] capitals_003: ✓ (1.3s)
 [4/5] capitals_004: ✓ (1.0s)
 [5/5] capitals_005: ✓ (1.2s)
 
@@ -163,7 +163,7 @@ Evaluating (run 1/1)
 │                                              │
 │  📊 5 correct (100% accuracy)                │
 │  ⏱️  Time: 5.8s compute, 5.8s wall            │
-│  🔢 Tokens: 2,240 (1,830 in / 410 out)       │
+│  🔢 Tokens: N/A (not supported by endpoint)  │
 │                                              │
 ╰──────────────────────────────────────────────╯
 
@@ -198,7 +198,7 @@ The output contains a `detailed_report` with each task's result (keyed by task I
         "operational": {
             "reasoning_status": "none",
             "timing": {"total_seconds": 5.8, "wall_seconds": 5.8},
-            "tokens": {"input_tokens": 1830, "output_tokens": 410, "total_tokens": 2240},
+            "tokens": {"input_tokens": null, "output_tokens": null, "total_tokens": null},
             "attempts": {"total": 5, "max": 1}
         }
     },
