@@ -176,40 +176,46 @@ Each task specifies:
 Sets up the environment before the agent runs:
 
 ```python
-async def seed(seed_args, container) -> None:
+from collections.abc import Awaitable
+
+def seed(args: dict | None, env) -> None | Awaitable[None]:
     """Seed the environment for a task.
-    
+
     Args:
-        seed_args: The task's seed_args from tasks.json
-        container: Vivarium container with exec/read/write methods
+        args: The task's seed_args from tasks.json (can be None)
+        env: Vivarium environment with async exec/read/write methods
     """
     # Example: create initial files, populate databases, etc.
-    if "initial_file" in seed_args:
-        await container.write("/workspace/input.txt", seed_args["initial_file"].encode())
+    if args and "initial_file" in args:
+        return env.write("/workspace/input.txt", args["initial_file"].encode())
 ```
+
+`seed` may be synchronous or `async`; the runner passes the environment
+positionally as `seed(seed_args, env)` and awaits the result if it is a
+coroutine.
 
 ### verify.py
 
 Checks correctness after the agent finishes:
 
 ```python
-async def verify(expected_outcome: dict, agent_answer: str, container) -> bool | dict:
+async def verify(expected: dict, answer: str, env) -> bool | dict:
     """Verify the task outcome.
-    
+
     Args:
-        expected_outcome: The task's expected_outcome from tasks.json
-        agent_answer: The agent's final response
-        container: Vivarium container to inspect final state
-        
+        expected: The task's expected_outcome from tasks.json
+        answer: The agent's final response
+        env: Vivarium environment to inspect final state
+
     Returns:
         bool: True if correct, False otherwise
         dict: {"is_correct": bool, "reasoning": str, "metrics": dict}
     """
-    file_path = expected_outcome.get("file_path")
-    expected_content = expected_outcome.get("expected_content")
-    
+    file_path = expected.get("file_path")
+    expected_content = expected.get("expected_content")
+
     try:
-        actual = await container.read(file_path)
+        actual = await env.read(file_path)
         return actual.strip() == expected_content.strip()
     except Exception as e:
         return {"is_correct": False, "reasoning": f"File not found: {e}"}
@@ -225,10 +231,17 @@ async def verify(expected_outcome: dict, agent_answer: str, container) -> bool |
 | `float` (0.0–1.0) | Partial credit; ≥1.0 is correct |
 | `dict` | Full control: `is_correct`, `reasoning`, `metrics` |
 
+`verify` may be a plain function or a coroutine function; the runner calls
+it as `verify(expected_outcome, answer, env)` and awaits the result if it is
+awaitable. The environment's `exec`/`read`/`write` methods are always
+`async` — use `await` (i.e. `await env.exec(cmd)` returns `(exit_code,
+output)`, `await env.read(path)` returns the file content,
+`await env.write(path, content)` writes bytes).
+
 ### Infrastructure Errors vs Incorrect Answers
 
-Exceptions raised while `verify.py` inspects the container (via
-`container.exec`/`read`/`write`) are classified automatically:
+Exceptions raised while `verify.py` inspects the environment (via
+`env.exec`/`read`/`write`) are classified automatically:
 
 - **Infrastructure failures** — HTTP 5xx (e.g. 504 gateway timeout from the
   orchestrator), connection errors, read timeouts, and task-budget timeouts —
@@ -256,11 +269,35 @@ Timeout outcomes are excluded from the accuracy denominator. If long-running
 tasks routinely hit the 3 h agent timeout, consider whether the tasklist's
 instances are oversized for the model rather than raising the budget.
 
+### VERIFY_PATHS
+
+When running with `--untrusted-agent`, the environment is destroyed and
+recreated before verification, so the verifier only has access to paths
+explicitly declared as agent deliverables. Declare them at the top of
+`environment/verify.py` (or a per-environment `environment/<env>/verify.py`):
+
+```python
+VERIFY_PATHS = ["/workspace/answer.json", "/workspace/results"]
+```
+
+Only these paths are downloaded from the agent environment and made available
+to the verification step. The default is `["/workspace"]`. If none of the
+declared paths can be downloaded from the agent environment, the task fails
+with a deliverable error and is recorded as an infrastructure failure
+(excluded from the accuracy denominator). Correctness of `--untrusted-agent`
+runs therefore depends on `verify.py` declaring every path it inspects.
+
 ### Example: Partial Credit
 
 ```python
-async def verify(expected: dict, answer: str, container) -> dict:
-    tests_passed = await run_test_suite(container)
+import re
+
+async def verify(expected: dict, answer: str, env) -> dict:
+    exit_code, output = await env.exec("cd /workspace && pytest --tb=short -q")
+    # pytest -q prints progress dots, not per-test PASSED lines; the count is
+    # only in the summary line ("5 passed, 1 failed in 0.12s").
+    m = re.search(r"(\d+) passed", output)
+    tests_passed = int(m.group(1)) if m else 0
     total_tests = expected["total_tests"]
     score = tests_passed / total_tests
 
@@ -313,9 +350,9 @@ These are not available via `palace download` — the conversion scripts that ge
 ### Database Verification
 
 ```python
-async def verify(expected: dict, answer: str, container) -> dict:
+async def verify(expected: dict, answer: str, env) -> dict:
     # Query final database state
-    rc, output = await container.exec("sqlite3 /data/app.db 'SELECT * FROM orders'")
+    exit_code, output = await env.exec("sqlite3 /data/app.db 'SELECT * FROM orders'")
 
     # Parse and compare
     rows = parse_sqlite_output(output)
@@ -330,12 +367,12 @@ async def verify(expected: dict, answer: str, container) -> dict:
 ### File Diff Verification
 
 ```python
-async def verify(expected: dict, answer: str, container) -> dict:
+async def verify(expected: dict, answer: str, env) -> dict:
     # Read generated file
-    actual = await container.read(expected["output_file"])
+    actual = await env.read(expected["output_file"])
 
     # Compare against reference (from verify_files/)
-    reference = await container.read(f"/verify_files/{expected['reference_file']}")
+    reference = await env.read(f"/verify_files/{expected['reference_file']}")
 
     # Use diff for comparison
     import difflib
@@ -348,9 +385,9 @@ async def verify(expected: dict, answer: str, container) -> dict:
 ### Test Suite Verification
 
 ```python
-async def verify(expected: dict, answer: str, container) -> dict:
-    # Run pytest in container
-    rc, output = await container.exec("cd /workspace && pytest --tb=short")
+async def verify(expected: dict, answer: str, env) -> dict:
+    # Run pytest in the environment
+    exit_code, output = await env.exec("cd /workspace && pytest --tb=short")
 
     # Parse test results
     passed = "passed" in output and "failed" not in output
@@ -358,7 +395,7 @@ async def verify(expected: dict, answer: str, container) -> dict:
     return {
         "is_correct": passed,
         "reasoning": output[-500:],  # Last 500 chars of output
-        "metrics": {"exit_code": rc},
+        "metrics": {"exit_code": exit_code},
     }
 ```
 

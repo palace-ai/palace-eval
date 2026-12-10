@@ -41,7 +41,7 @@ def _parse_param_value(value: str):
 @click.option("--token", "-k", default=None, help="API token. Defaults to OPENAI_LIKE_API_KEY.")
 @click.option("-y", "--yes", is_flag=True, help="Auto-confirm download prompts (for CI).")
 @click.option("--limit", "-l", type=int, default=None, help="Maximum tasks to evaluate.")
-@click.option("--offset", type=int, default=0, help="Number of tasks to skip from the beginning.")
+@click.option("--offset", type=click.IntRange(min=0), default=0, help="Number of tasks to skip from the beginning.")
 @click.option("--runs", "-r", type=int, default=1, help="Number of runs per configuration.")
 @click.option("--output", "-o", default=None, help="Output folder for results.")
 @click.option("--agentic", "-a", is_flag=True, help="Force agentic execution via Vivarium.")

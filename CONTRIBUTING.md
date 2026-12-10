@@ -76,7 +76,7 @@ Before submitting a PR, verify that:
 2. Basic functionality works:
    ```bash
    palace download SimpleQA --skip-existing
-   palace run SimpleQA -u YOUR_ENDPOINT -k YOUR_TOKEN -m YOUR_MODEL -l 5
+   palace run SimpleQA -m YOUR_MODEL -l 5
    ```
 
 ## Submitting Changes
