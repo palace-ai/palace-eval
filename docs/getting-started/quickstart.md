@@ -90,18 +90,20 @@ Evaluating (run 1/1)
 📜 on tasklist SimpleQA
 ⚖️  judge gpt-4o
 
-[1/10] SimpleQA_0 ✓
-[2/10] SimpleQA_1 ✓
-[3/10] SimpleQA_2 ✗
+[1/10] SimpleQA_0: ✓ (2.1s)
+[2/10] SimpleQA_1: ✓ (1.8s)
+[3/10] SimpleQA_2: ✗ (2.4s)
 ...
 
-╭─ Evaluation Report ──────────────────────────────────╮
-│  🤖 gpt-4o:                                          │
-│  on 📜 SimpleQA                                      │
-│                                                      │
-│  8 / 10 (80%) tasks completed successfully.          │
-│  Total time: 45.2s                                   │
-╰──────────────────────────────────────────────────────╯
+╭─ Evaluation Report ──────────────────────────╮
+│                                              │
+│  🤖 gpt-4o on 📜 SimpleQA                    │
+│                                              │
+│  📊 8 correct, 2 incorrect (80% accuracy)    │
+│  ⏱️  Time: 45.2s compute, 45.2s wall          │
+│  🔢 Tokens: N/A (not supported by endpoint)  │
+│                                              │
+╰──────────────────────────────────────────────╯
 ```
 
 ## Step 4: View Results

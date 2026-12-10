@@ -54,7 +54,7 @@ Each task includes:
 - **expected**: The correct answer
 - **references**: Verbatim quotes from source documents supporting the answer
 - **attachments**: List of PDF files required to answer the question
-- **topic**: The common topic the question is based on
+- **topic**: The common topic the question is based on (carried verbatim in the task's `custom_fields`; not used by evaluation)
 - **difficulty**: Number of documents required (1, 2, or 3)
 
 ```json
