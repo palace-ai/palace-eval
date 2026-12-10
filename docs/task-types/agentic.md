@@ -178,6 +178,7 @@ Sets up the environment before the agent runs:
 ```python
 from collections.abc import Awaitable
 
+
 def seed(args: dict | None, env) -> None | Awaitable[None]:
     """Seed the environment for a task.
 
@@ -324,6 +325,7 @@ runs therefore depends on `verify.py` declaring every path it inspects.
 
 ```python
 import re
+
 
 async def verify(expected: dict, answer: str, env) -> dict:
     exit_code, output = await env.exec("cd /workspace && pytest --tb=short -q")

@@ -10,10 +10,10 @@ reason="timeout") with token/step metrics preserved) wins the race.
 """
 
 import asyncio
-import httpx
 import inspect
 from types import SimpleNamespace
 
+import httpx
 import pytest
 
 from palace.agents.vivarium_agent import VivariumAgent
@@ -151,6 +151,7 @@ class TestTimeoutMetricsPreserved:
 
         monkeypatch.setattr(asyncio, "get_event_loop", lambda: SimpleNamespace(time=fake_time))
         monkeypatch.setattr(asyncio, "sleep", fake_sleep)
+
         async def failing_get_run(run_id):
             raise httpx.ConnectError("")
 

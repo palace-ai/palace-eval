@@ -6,8 +6,6 @@ silently lost again. Parsing behaviour (IntRange(min=0), default 0) and
 forwarding to Evaluation(task_offset=...) are both covered.
 """
 
-from unittest.mock import patch
-
 import pytest
 from click.testing import CliRunner
 

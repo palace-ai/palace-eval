@@ -120,9 +120,7 @@ class TestVerifyInjection:
             calls.append(1)
             return {"is_correct": True, "reasoning": "ok"}
 
-        monkeypatch.setattr(
-            "palace.judge.Judge.__init__", lambda self, **k: constructed.append(k) or None
-        )
+        monkeypatch.setattr("palace.judge.Judge.__init__", lambda self, **k: constructed.append(k) or None)
         task = _task("t1", verify)
         vr = asyncio.run(task.verify("a", env=_StubEnv(), judge_config=JudgeConfig()))
 
@@ -186,9 +184,7 @@ class _StubAgent:
 
 
 def _agentic_tasklist(tmp_path, verify_py=None, info_extra=""):
-    (tmp_path / "info.json").write_text(
-        '{"task_type": "Agentic", "tasks_path": "tasks.json"' + info_extra + "}"
-    )
+    (tmp_path / "info.json").write_text('{"task_type": "Agentic", "tasks_path": "tasks.json"' + info_extra + "}")
     (tmp_path / "tasks.json").write_text("[]")
     if verify_py is not None:
         env_dir = tmp_path / "environment"
@@ -283,6 +279,7 @@ class TestEndToEndJudgeUsage:
         model — exercises the full construction path (config resolution,
         validate) except the wire.
         """
+
         async def fake_generate(self, conversation):
             # Assert the judge skipped the empty system message
             assert all(m["role"] != "system" or m["content"] for m in conversation)

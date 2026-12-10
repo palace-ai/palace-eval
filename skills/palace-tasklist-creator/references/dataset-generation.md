@@ -199,7 +199,7 @@ info = {
     "version": "1.0.0",
     "original": True,
     "category": "Trust",
-  "subcategory": "Text Safety",
+    "subcategory": "Text Safety",
     "task_type": "Classification",
     "task_type_fields": {
         "labels": [
@@ -254,7 +254,7 @@ info = {
     "name": TASKLIST_NAME,
     "task_type": "Agentic",
     "category": "Skills",
-  "subcategory": "Software Engineering",
+    "subcategory": "Software Engineering",
     "input_modalities": ["text"],
     "output_modalities": ["text"],
 }
