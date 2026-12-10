@@ -167,10 +167,15 @@ palace run DocRetrieval-ai -m gpt-4o -l 20
 ### Metrics
 
 - **Accuracy**: Percentage of questions answered correctly
-- **Per-difficulty breakdown**: Performance by number of required documents
-- **Retrieval success rate**: How often the agent found the right documents
+
+`accuracy` is the only score PALACE computes for this tasklist (the report
+also contains per-task outcomes and operational metrics, but no
+quality scores); it does not compute per-difficulty breakdowns or
+retrieval-specific metrics.
 
 ### What to Look For
+
+Suggested manual analyses of the JSONL report:
 
 - **Multi-document performance**: Does accuracy drop as more documents are required?
 - **Retrieval patterns**: Is the agent finding the right documents?

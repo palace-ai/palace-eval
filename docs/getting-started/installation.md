@@ -181,7 +181,7 @@ If `palace download` fails:
 
 ## Agentic Evaluation (Optional)
 
-Some benchmarks (GAIA, SWE-bench, etc.) require agentic evaluation — the model runs in a sandboxed Docker environment with access to tools like bash, file I/O, and web search. This is powered by [Vivarium](https://code.europa.eu/palace/vivarium), a managed agent runtime.
+Some benchmarks (SWE-bench-style tasklists, τ-bench, CyBench) require agentic evaluation — the model runs in a sandboxed Docker environment with access to tools like bash, file I/O, and web search. This is powered by [Vivarium](https://code.europa.eu/palace/vivarium), a managed agent runtime. QA benchmarks such as GAIA and AssistantBench are evaluated with an LLM judge and do not require Vivarium.
 
 ### Additional Requirements
 

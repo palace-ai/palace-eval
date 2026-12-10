@@ -231,7 +231,7 @@ ls ~/.cache/palace/tasklists/MyBenchmark/task_files/
 Verify the benchmark works end-to-end:
 
 ```bash
-palace run MyBenchmark -l 5
+palace run MyBenchmark -m gpt-4o -l 5
 ```
 
 ## Configuration Reference

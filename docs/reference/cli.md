@@ -241,7 +241,7 @@ palace sources rm URL       # Remove a source
 
 ## Deprecated Commands
 
-The following legacy commands were **removed** in v1.4.0:
+The following legacy commands were **removed** in v1.4.1:
 
 | Removed Command | Use Instead |
 |-----------------|-------------|
