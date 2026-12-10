@@ -95,7 +95,7 @@ Agentic evaluates models that interact with tools and environments to complete t
 - Computer use (OSWorld, WebArena)
 - Multi-step reasoning with tool interaction
 
-**Note**: Agentic evaluation requires Docker and the Vivarium SDK (`pip install vivarium-ai`).
+**Note**: Agentic evaluation requires Docker and the Vivarium SDK (`pip install vivarium-ai` — pending publication to PyPI; see [Installation](../getting-started/installation.md#install-vivarium)).
 
 ## Choosing a Task Type
 

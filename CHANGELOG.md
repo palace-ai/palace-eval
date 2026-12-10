@@ -25,6 +25,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tasklists fail fast when the judge model is not configured. Token/timing
   stats flow through the existing `metrics["judge"]` channel into the run's
   judge aggregation.
+### Fixed
+
+- **Documentation audit corrections** (cross-unit structure pass):
+  - `docs/reference/metrics.md` and `docs/concepts/evaluation-pipeline.md`
+    described `evaluated_count` as "tasks that received a real answer" — the
+    pre-1.4.3 gate. Since the verification-gate change, `evaluated_count`
+    counts all completed agent runs, including runs without a final answer
+    (verified with an empty answer); only error/unsupported outcomes are
+    excluded. Both passages now match `evaluation/orchestrator.py`.
+  - `skills/palace-tasklist-creator` (reference guide, SKILL.md gotchas,
+    templates, `validate_tasklist.py`) claimed `seed.py`/`verify.py` MUST be
+    async and used inconsistent parameter names (`container`/`ctx` vs the
+    main docs' `env`). The runner accepts plain functions and awaits the
+    result only if it is a coroutine; the skill now matches
+    `docs/task-types/agentic.md` and the validator accepts both forms.
+  - All `pip install vivarium-ai` instructions now note that the package is
+    pending publication to PyPI (installing it today fails with "No matching
+    distribution found").
+  - `docs/howto/run-evaluations.md` "All Options" table listed 10 of the 17
+    `palace run` options; the table now mirrors the CLI reference
+    (`--concurrency`, `--endpoint-type`, `-p/--param`, `--harness`,
+    `--vivarium-url`, `--keep-last-env`, `--untrusted-agent` added) and links
+    to `docs/reference/cli.md` as the authoritative list.
 
 ### Changed
 

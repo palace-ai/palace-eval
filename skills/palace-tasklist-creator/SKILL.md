@@ -114,7 +114,7 @@ Fix any reported errors, then your tasklist is ready for evaluation with ``palac
 - **task_type strings are case-sensitive**: Use exactly `"QA"`, `"Classification"`, `"Criteria Evaluation"`, `"Instruction Following"`, `"Agentic"`.
 - **id must be unique** across all tasks in the tasklist.
 - **Agentic tasklists need `environment/spec.json`** (or `environment/<name>/spec.json` for multi-env): the runtime discovers environments via spec.json files, not via an `env` key in info.json.
-- **seed.py and verify.py must be async**: `async def seed(seed_args, container)` — NOT `def seed(...)`.
+- **seed.py and verify.py**: pass the environment positionally as `env` (`seed(seed_args, env)`, `verify(expected_outcome, answer, env)`). They may be plain functions or `async`; `async` is recommended (`async def seed(seed_args, env)`) since most seeds need `await env.exec(...)`.
 - **Custom tool execute() must be async**: `async def execute(args, context)` — container accessed via `context["container"]` with methods `await container.read(...)`, `await container.write(...)`, `await container.exec(...)`.
 - **container methods are async**: `await container.read()` returns str, `await container.write()` takes bytes, `await container.exec()` returns `(code, output)`.
 - **task_files/ lands at `/task_files/` in the container** for agentic tasks (vivarium adds prefix). Matched by task ID — do NOT add `"attachment"` field for agentic tasks (causes silent skip).

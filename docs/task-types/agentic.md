@@ -37,7 +37,7 @@ Choose Agentic when:
 Agentic evaluation requires additional setup:
 
 - **Docker 24+** — installed and running
-- **Vivarium SDK** — `pip install vivarium-ai`
+- **Vivarium SDK** — pending release: `pip install vivarium-ai` (not yet published to PyPI)
 
 ### Start Vivarium
 

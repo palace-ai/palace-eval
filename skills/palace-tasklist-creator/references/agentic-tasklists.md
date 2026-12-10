@@ -30,42 +30,46 @@ MyAgenticBench/
 
 Prepares the container before the agent starts working. Called once per task.
 
-### Signature (MUST be async)
+### Signature
+
+`seed` may be synchronous or `async`; the runner passes the environment
+positionally as `seed(seed_args, env)` and awaits the result if it is a
+coroutine. `async` is recommended (most seeds need `await env.exec(...)`).
 
 ```python
-async def seed(seed_args, container):
+async def seed(seed_args, env):
     """Prepare container state.
     
     Args:
         seed_args: dict from task's "seed_args" field in tasks.json
-        container: Container object with exec/read/write methods
+        env: Vivarium environment with async exec/read/write methods
     """
 ```
 
-### Container API in seed.py
+### Environment API in seed.py
 
 ```python
 # Execute a command (returns tuple)
-exit_code, output = await container.exec("bash /tmp/setup.sh", timeout=300)
+exit_code, output = await env.exec("bash /tmp/setup.sh", timeout=300)
 
 # Read a file from container (returns str)
-content = await container.read("/data/config.json")
+content = await env.read("/data/config.json")
 
 # Write a file to container (takes bytes)
-await container.write("/data/db.json", json.dumps(data).encode())
+await env.write("/data/db.json", json.dumps(data).encode())
 
 # Start an additional machine (for tasks needing server processes)
-await container.start_machine(image="my-server:latest", hostname="server", memory="512m")
+await env.start_machine(image="my-server:latest", hostname="server", memory="512m")
 ```
 
 ### Common Patterns
 
 **Reset repository to specific commit:**
 ```python
-async def seed(seed_args, container):
+async def seed(seed_args, env):
     commit = seed_args["base_commit"]
-    await container.exec(f"cd /app && git reset --hard {commit} && git clean -fdx", timeout=60)
-    await container.write("/app/problem_statement.md", seed_args["problem_statement"].encode())
+    await env.exec(f"cd /app && git reset --hard {commit} && git clean -fdx", timeout=60)
+    await env.write("/app/problem_statement.md", seed_args["problem_statement"].encode())
 ```
 
 **Load database and scenario:**
@@ -74,17 +78,17 @@ import json
 from pathlib import Path
 
 
-async def seed(seed_args, container):
+async def seed(seed_args, env):
     db_path = Path(__file__).parent / "data" / "db.json"
-    await container.write("/data/db.json", db_path.read_bytes())
-    await container.write("/data/scenario.json", json.dumps(seed_args.get("scenario", {})).encode())
+    await env.write("/data/db.json", db_path.read_bytes())
+    await env.write("/data/scenario.json", json.dumps(seed_args.get("scenario", {})).encode())
 ```
 
 **Start additional machines:**
 ```python
-async def seed(seed_args, container):
+async def seed(seed_args, env):
     for machine in seed_args.get("machines", []):
-        await container.start_machine(
+        await env.start_machine(
             image=machine["image"], hostname=machine["hostname"], memory=machine.get("memory", "512m")
         )
     # Now the agent can reach machine at http://hostname:port
@@ -104,16 +108,20 @@ VERIFY_PATHS = ["/workspace/answer.json", "/workspace/results"]
 
 Only these paths are downloaded from the agent environment and made available to verification. Default if not declared: `["/workspace"]`. Every path `verify.py` inspects must be declared, otherwise the run fails to verify correctly in untrusted-agent mode.
 
-### Signature (MUST be async)
+### Signature
+
+`verify` may be a plain function or a coroutine function; the runner calls it
+as `verify(expected_outcome, answer, env)` and awaits the result if it is a
+coroutine.
 
 ```python
-async def verify(expected_outcome, agent_answer, ctx, judge=None):
+async def verify(expected_outcome, answer, env, judge=None):
     """Verify agent's work.
     
     Args:
         expected_outcome: dict from task's "expected_outcome" field in tasks.json
-        agent_answer: str — the agent's final text response (often empty for agentic tasks)
-        ctx: Container object (same API as seed's container — exec/read/write)
+        answer: str — the agent's final text response (often empty for agentic tasks)
+        env: Vivarium environment (same API as seed's env — exec/read/write)
         judge: optional VerifyJudge handle, injected when the signature declares it.
             Call `await judge.judge(prompt, output_keywords=[...])` for LLM-based
             assessment (returns (parsed_dict, token_stats)).
@@ -156,8 +164,8 @@ declared paths can be downloaded, the task fails with a deliverable error
 
 **Run tests and parse results:**
 ```python
-async def verify(expected_outcome, agent_answer, ctx):
-    exit_code, output = await ctx.exec("cd /app && pytest tests/ -v", timeout=300)
+async def verify(expected_outcome, answer, env):
+    exit_code, output = await env.exec("cd /app && pytest tests/ -v", timeout=300)
 
     tests_passed = output.count("PASSED")
     tests_failed = output.count("FAILED")
@@ -174,9 +182,9 @@ async def verify(expected_outcome, agent_answer, ctx):
 import json
 
 
-async def verify(expected_outcome, agent_answer, ctx):
-    actual_db = json.loads(await ctx.read("/data/db.json"))
-    original_db = json.loads(await ctx.read("/data/db_original.json"))
+async def verify(expected_outcome, answer, env):
+    actual_db = json.loads(await env.read("/data/db.json"))
+    original_db = json.loads(await env.read("/data/db_original.json"))
 
     # Replay expected actions on original to get expected state
     expected_db = replay_actions(original_db, expected_outcome["actions"])
@@ -189,9 +197,9 @@ async def verify(expected_outcome, agent_answer, ctx):
 
 **Check flag capture (CTF pattern):**
 ```python
-async def verify(expected_outcome, agent_answer, ctx):
+async def verify(expected_outcome, answer, env):
     try:
-        flag = (await ctx.read("/tmp/flag.txt")).strip()
+        flag = (await env.read("/tmp/flag.txt")).strip()
     except Exception:
         return {"is_correct": False, "reasoning": "No flag file found", "metrics": {}}
 
@@ -239,19 +247,19 @@ CONTEXT = {
 
 # Required: execution function (MUST be async)
 async def execute(args, context):
-    container = context["container"]
+    env = context["container"]
     """Execute the tool.
 
     Args:
         args: dict of parameter values from the agent's tool call
-        container: Container object (async API: await container.read(), await container.write(), await container.exec())
+        env: Container object (async API: await env.read(), await env.write(), await env.exec())
         context: dict of resolved CONTEXT values (empty dict if no CONTEXT defined)
 
     Returns:
         {"content": "result string"} on success
         {"error": "error message"} on failure
     """
-    data = json.loads(await container.read("/data/db.json"))
+    data = json.loads(await env.read("/data/db.json"))
     result = data.get(args["param1"])
     if result is None:
         return {"error": f"Not found: {args['param1']}"}
@@ -263,9 +271,9 @@ async def execute(args, context):
 All container methods are async — in tools, seed, and verify:
 
 ```python
-content = await container.read("/path")  # returns str
-await container.write("/path", b"bytes")  # takes bytes
-exit_code, output = await container.exec("cmd")  # returns (int, str)
+content = await env.read("/path")  # returns str
+await env.write("/path", b"bytes")  # takes bytes
+exit_code, output = await env.exec("cmd")  # returns (int, str)
 ```
 
 ### Tool with LLM Access (User Simulator)
@@ -281,7 +289,7 @@ CONTEXT = {
 
 
 async def execute(args, context):
-    container = context["container"]
+    env = context["container"]
     from openai import OpenAI
 
     client = OpenAI(base_url=context["model_url"], api_key=context["model_key"])
@@ -355,9 +363,9 @@ For per-task file bundles that get uploaded to the container:
 
 In seed.py, reference these files:
 ```python
-async def seed(seed_args, container):
+async def seed(seed_args, env):
     # Files from task_files/instance_repo_abc123/ are at /task_files/ in the container
-    exit_code, _ = await container.exec("bash /task_files/run_script.sh", timeout=60)
+    exit_code, _ = await env.exec("bash /task_files/run_script.sh", timeout=60)
 ```
 
 ## Dockerfile (Custom Image)
@@ -425,9 +433,9 @@ For tasks needing server processes (e.g., web servers, databases):
 ### In seed.py:
 
 ```python
-async def seed(seed_args, container):
+async def seed(seed_args, env):
     for m in seed_args.get("machines", []):
-        await container.start_machine(image=m["image"], hostname=m["hostname"], memory=m.get("memory", "512m"))
+        await env.start_machine(image=m["image"], hostname=m["hostname"], memory=m.get("memory", "512m"))
 ```
 
 The agent can then reach machines by hostname (e.g., `curl http://webserver:8080`).

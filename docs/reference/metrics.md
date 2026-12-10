@@ -45,7 +45,7 @@ Always present regardless of task type.
 | Field | Type | Description |
 |-------|------|-------------|
 | `task_count` | int | Total number of tasks (including skipped) |
-| `evaluated_count` | int | Tasks that received a real answer from the agent |
+| `evaluated_count` | int | Tasks that were graded: completed agent runs, including runs that finished without a final answer (verified with an empty answer). Excluded only for error/unsupported outcomes. |
 | `correct_count` | int | Tasks that passed verification |
 | `skipped_count` | int | Tasks excluded from accuracy due to infrastructure failures |
 | `error_count` | int | Tasks that failed with infrastructure/agent errors (excluded from accuracy) |

@@ -1,13 +1,13 @@
 """Verify: check the agent's work after it finishes."""
 
 
-async def verify(expected_outcome, agent_answer, ctx):
+async def verify(expected_outcome, answer, env):
     """Evaluate whether the agent completed the task correctly.
 
     Args:
         expected_outcome: dict from the task's "expected_outcome" field in tasks.json
-        agent_answer: str — the agent's final text response (often empty for agentic tasks)
-        ctx: Container object with async exec/read/write methods
+        answer: str — the agent's final text response (often empty for agentic tasks)
+        env: Vivarium environment with async exec/read/write methods
 
     Returns:
         dict with:
@@ -16,7 +16,7 @@ async def verify(expected_outcome, agent_answer, ctx):
             metrics: dict — optional numeric metrics
     """
     test_cmd = expected_outcome["test_command"]
-    exit_code, output = await ctx.exec(test_cmd, timeout=120)
+    exit_code, output = await env.exec(test_cmd, timeout=120)
 
     passed = exit_code == 0
     return {

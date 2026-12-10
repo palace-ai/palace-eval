@@ -186,13 +186,15 @@ Some benchmarks (SWE-bench-style tasklists, τ-bench, CyBench) require agentic e
 ### Additional Requirements
 
 - **Docker 24+** — installed and running
-- **Vivarium SDK** — `pip install vivarium-ai`
+- **Vivarium SDK** — pending release: `pip install vivarium-ai` (not yet published to PyPI; see below)
 
 ### Install Vivarium
 
 ```bash
 pip install vivarium-ai
 ```
+
+> The `vivarium-ai` package is **pending publication to PyPI** — installing it today fails with "No matching distribution found". Contact massimiliano.altieri@ec.europa.eu for early access while the open-source release is pending.
 
 ### Verify
 
