@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-10
+
 ### Added
 
 - **LLM judge in agentic `verify()`**: a tasklist's `verify.py` can declare a
