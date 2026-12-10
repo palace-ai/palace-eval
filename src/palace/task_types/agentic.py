@@ -34,6 +34,22 @@ class AgenticTask(Task):
     _verify_fn: Callable | None = None
     _tasklist_path: Path | None = None
 
+    @staticmethod
+    def _verify_fn_wants_judge(verify_fn: Callable) -> bool:
+        """True if a verify function accepts a ``judge`` keyword.
+
+        The verify signature is the only opt-in mechanism: a ``judge``
+        parameter (or ``**kwargs``) means "I want the judge", and any other
+        verify gets the legacy 3-argument call. Uninspectable callables
+        (inspect.signature raises for some builtins) are treated as "no",
+        so they never receive a judge keyword they cannot declare.
+        """
+        try:
+            params = inspect.signature(verify_fn).parameters
+        except (TypeError, ValueError):
+            return False
+        return "judge" in params or any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values())
+
     @property
     def seed_args(self) -> dict | None:
         return self.custom_fields.get("seed_args")
@@ -57,8 +73,26 @@ class AgenticTask(Task):
         # Copy verify_files if present in tasklist
         await self._inject_verify_files(env)
 
+        # Build the judge when verify() declares it (explicit `judge` param or
+        # **kwargs). The signature is the only contract — tasklist authors opt
+        # in by naming the parameter, nothing else. Legacy 3-argument verify.py
+        # files keep their calling convention untouched. Construction happens
+        # outside the infra-error try-block below: JudgeConfigurationError is a
+        # FatalEvaluationError and must abort the evaluation (same semantics as
+        # the QA preflight), not grade the model incorrect.
+        judge = None
+        if AgenticTask._verify_fn_wants_judge(self._verify_fn):
+            from palace.judge import Judge, VerifyJudge
+            from palace.utils.constants import get_judge_model
+
+            # Same resolution order as QATask.verify: explicit config beats
+            # the environment/config-file default.
+            judge_config = kwargs.get("judge_config")
+            judge_model = (judge_config.model if judge_config else None) or get_judge_model()
+            judge = VerifyJudge(Judge(judge_model=judge_model, config=judge_config))
+
         try:
-            result = self._verify_fn(self.expected_outcome, answer, env)
+            result = self._verify_fn(self.expected_outcome, answer, env, **({"judge": judge} if judge else {}))
             if inspect.isawaitable(result):
                 result = await result
         except Exception as e:

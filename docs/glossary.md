@@ -5,7 +5,7 @@ Key terms used throughout the PALACE documentation.
 ## A
 
 ### Attachment
-A file (image, PDF, etc.) associated with a task, stored in the `task_files/` directory and referenced by filename in the task's `attachment` field.
+A file (image, PDF, etc.) associated with a task, stored in the `task_files/` directory and referenced by filename in the task's `attachments` field (the legacy singular `attachment` field is still supported as shorthand).
 
 ## C
 
@@ -76,7 +76,7 @@ A single evaluation item consisting of an objective (input) and expected output,
 A collection of tasks with shared configuration, stored as `info.json` + `tasks.json` in a directory.
 
 ### Task Type
-The evaluation strategy for a tasklist. One of: `QA`, `Classification`, `Criteria Evaluation`. Determines how prompts are adapted and outputs are verified.
+The evaluation strategy for a tasklist. One of: `QA`, `Classification`, `Criteria Evaluation`, `Instruction Following`, `Agentic`. Determines how prompts are adapted and outputs are verified.
 
 ### task_type_fields
 Configuration specific to a task type, defined in `info.json`. Examples: `labels` for Classification, `criteria` for Criteria Evaluation, `correctness_criterion` for QA.

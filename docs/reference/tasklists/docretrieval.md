@@ -7,7 +7,7 @@ DocRetrieval is an agentic QA benchmark that evaluates a model's ability to retr
 | Property | Value |
 |----------|-------|
 | **Task Type** | QA |
-| **Category** | Agentic |
+| **Category** | Skills / Tool Use |
 | **Document Sets** | 2 (AI regulations, EU legal corpus) |
 | **Total Tasks** | 1,420 |
 | **Requires** | Tool access (document retrieval) |
@@ -53,8 +53,8 @@ Each task includes:
 - **objective**: The question to answer
 - **expected**: The correct answer
 - **references**: Verbatim quotes from source documents supporting the answer
-- **documents**: List of PDF files required to answer the question
-- **topic**: The common topic the question is based on
+- **attachments**: List of PDF files required to answer the question
+- **topic**: The common topic the question is based on (carried verbatim in the task's `custom_fields`; not used by evaluation)
 - **difficulty**: Number of documents required (1, 2, or 3)
 
 ```json
@@ -63,7 +63,7 @@ Each task includes:
     "objective": "What three specific actions must a provider carry out to estimate and secure the training compute (in FLOP) required for a general-purpose AI model, and which EU document supports each of these actions?",
     "expected": "1. **Check the model against the EU's training-compute threshold** – the model must have a training compute greater than 10^23 FLOP to be regarded as a general-purpose AI model.\n2. **Estimate the training compute before the large pre-training run** – the provider must calculate the expected cumulative compute prior to starting training.\n3. **Secure the required compute through the EU's AI-Factories/Gigafactories infrastructure** – the estimated compute is used to obtain dedicated access to AI-Factories.",
     "references": "- **Guidelines GPAI Models** – Paragraph 17 states the indicative criterion...\n- **AI Continent Action Plan** – Paragraph 31-32 explains that providers must...\n- **AI in Science Strategy** – Section 3.2 (Compute) notes that...",
-    "documents": ["Guidelines GPAI Models.pdf", "AI Continent Action Plan.pdf", "AI in Science Strategy.pdf"],
+    "attachments": ["Guidelines GPAI Models.pdf", "AI Continent Action Plan.pdf", "AI in Science Strategy.pdf"],
     "topic": "Standardised estimation and monitoring of training compute (FLOP) for AI models.",
     "difficulty": "DocRetrieval-ai_DocRetrieval-ai_30"
 }
@@ -86,7 +86,8 @@ Questions are specifically designed to:
     "id": "jrc-ai/DocRetrieval-ai",
     "version": "1.0.0",
     "original": true,
-    "category": "Agentic",
+    "category": "Skills",
+    "subcategory": "Tool Use",
     "task_type": "QA"
 }
 ```
@@ -149,7 +150,7 @@ The validation step is crucial for ensuring question quality. For each question:
 2. **Multiple attempts**: Each removal is tested multiple times (configurable confidence level)
 3. **Strict passing**: A question only passes if it fails for every single file removal
 
-This ensures that every document listed in the `documents` field is genuinely necessary to answer the question.
+This ensures that every document listed in the `attachments` field is genuinely necessary to answer the question.
 
 ## Running Evaluations
 
@@ -166,10 +167,15 @@ palace run DocRetrieval-ai -m gpt-4o -l 20
 ### Metrics
 
 - **Accuracy**: Percentage of questions answered correctly
-- **Per-difficulty breakdown**: Performance by number of required documents
-- **Retrieval success rate**: How often the agent found the right documents
+
+`accuracy` is the only score PALACE computes for this tasklist (the report
+also contains per-task outcomes and operational metrics, but no
+quality scores); it does not compute per-difficulty breakdowns or
+retrieval-specific metrics.
 
 ### What to Look For
+
+Suggested manual analyses of the JSONL report:
 
 - **Multi-document performance**: Does accuracy drop as more documents are required?
 - **Retrieval patterns**: Is the agent finding the right documents?

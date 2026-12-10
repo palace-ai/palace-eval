@@ -14,7 +14,7 @@ Ensure your tasklist is complete and tested:
 
 ```bash
 # Verify the tasklist works
-palace run MyBenchmark -l 5
+palace run MyBenchmark -m gpt-4o -l 5
 ```
 
 Your tasklist directory should contain:
@@ -34,7 +34,7 @@ Your `info.json` must include:
     "name": "MyBenchmark",
     "id": "your-username/MyBenchmark",
     "version": "1.0.0",
-    "category": "Your Category",
+    "category": "Knowledge",
     "task_type": "QA"
 }
 ```
@@ -45,14 +45,14 @@ Your `info.json` must include:
 | `id` | HuggingFace dataset ID (username/name format) |
 | `version` | Semantic version (major.minor.patch) |
 | `category` | Grouping category |
-| `task_type` | One of: QA, Classification, Criteria Evaluation |
+| `task_type` | One of: QA, Classification, Criteria Evaluation, Instruction Following, Agentic |
 
 ## Step 2: Authenticate with HuggingFace
 
 Log in to HuggingFace:
 
 ```bash
-huggingface-cli login
+hf auth login
 ```
 
 Enter your HuggingFace token when prompted. You can create a token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens).
@@ -62,7 +62,7 @@ Enter your HuggingFace token when prompted. You can create a token at [huggingfa
 Create a new dataset on HuggingFace:
 
 ```bash
-huggingface-cli repo create MyBenchmark --type dataset
+hf repos create MyBenchmark --repo-type dataset
 ```
 
 Or create it via the HuggingFace web interface at [huggingface.co/new-dataset](https://huggingface.co/new-dataset).
@@ -72,13 +72,17 @@ Or create it via the HuggingFace web interface at [huggingface.co/new-dataset](h
 Upload your files to the repository:
 
 ```python
+from pathlib import Path
+
 from huggingface_hub import HfApi
 
 api = HfApi()
 
+tasklist_dir = Path("~/.cache/palace/tasklists/MyBenchmark").expanduser()
+
 # Upload info.json
 api.upload_file(
-    path_or_fileobj="~/.cache/palace/tasklists/MyBenchmark/info.json",
+    path_or_fileobj=tasklist_dir / "info.json",
     path_in_repo="info.json",
     repo_id="your-username/MyBenchmark",
     repo_type="dataset",
@@ -86,7 +90,7 @@ api.upload_file(
 
 # Upload tasks.json
 api.upload_file(
-    path_or_fileobj="~/.cache/palace/tasklists/MyBenchmark/tasks.json",
+    path_or_fileobj=tasklist_dir / "tasks.json",
     path_in_repo="tasks.json",
     repo_id="your-username/MyBenchmark",
     repo_type="dataset",
@@ -97,7 +101,7 @@ Or use the CLI:
 
 ```bash
 cd ~/.cache/palace/tasklists/MyBenchmark
-huggingface-cli upload your-username/MyBenchmark . --repo-type dataset
+hf upload your-username/MyBenchmark . --repo-type dataset
 ```
 
 ## Step 5: Add a README
@@ -132,7 +136,7 @@ palace download MyBenchmark
 Run evaluation:
 
 ```bash
-palace run MyBenchmark
+palace run MyBenchmark -m gpt-4o
 ```
 
 ## Task Type
@@ -161,7 +165,7 @@ If you use this benchmark, please cite:
 Upload the README:
 
 ```bash
-huggingface-cli upload your-username/MyBenchmark README.md --repo-type dataset
+hf upload your-username/MyBenchmark README.md --repo-type dataset
 ```
 
 ## Step 6: Verify the Upload

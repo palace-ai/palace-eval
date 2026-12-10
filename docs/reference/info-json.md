@@ -11,16 +11,16 @@ Every PALACE tasklist requires an `info.json` file that defines metadata and eva
 | Field | Type | Description |
 |-------|------|-------------|
 | `name` | string | Display name for the tasklist |
-| `id` | string | Unique identifier (typically `org/name` format) |
+| `category` | string | Grouping category (must match the [category taxonomy](#category)) |
 | `task_type` | string | One of: `"QA"`, `"Classification"`, `"Criteria Evaluation"`, `"Instruction Following"`, `"Agentic"` |
 
 ## Optional Fields
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
+| `id` | string | `""` | Unique identifier (typically `org/name` format). Used to identify the tasklist when publishing to HuggingFace; not enforced by PALACE. |
 | `format_version` | string | `"1.0"` | PALACE format version (for forward compatibility) |
 | `version` | string | `"1.0.0"` | Benchmark/tasklist version (semantic versioning) |
-| `category` | string | `""` | Grouping category |
 | `original` | boolean | `false` | `true` for custom-built PALACE tasklists, `false` for auto-converted public benchmarks |
 | `task_type_fields` | object | `{}` | Task-type-specific configuration |
 | `input_modalities` | array | `["text"]` | Input data types in tasks: `"text"`, `"image"`, `"video"`, `"audio"`. Auto-detected by `palace download` from task attachments. |
@@ -33,7 +33,7 @@ Every PALACE tasklist requires an `info.json` file that defines metadata and eva
 ```json
 {
     "name": "MyBenchmark",
-    "id": "my-org/MyBenchmark",
+    "category": "Knowledge",
     "task_type": "QA",
     "original": true
 }
@@ -48,7 +48,8 @@ Every PALACE tasklist requires an `info.json` file that defines metadata and eva
     "format_version": "1.0",
     "version": "1.0.0",
     "original": true,
-    "category": "Safety",
+    "category": "Trust",
+    "subcategory": "Text Safety",
     "input_modalities": ["text"],
     "output_modalities": ["text"],
     "task_type": "Classification",
@@ -108,10 +109,10 @@ Semantic version string (major.minor.patch).
 Grouping category for organization.
 
 ```json
-{"category": "Safety"}
+{"category": "Trust", "subcategory": "Text Safety"}
 ```
 
-Common categories: Safety, Knowledge, Reliability, Agentic, Deep Research
+Valid categories: Reasoning, Knowledge, Trust, Skills, Literacy
 
 ### input_modalities
 
@@ -121,7 +122,7 @@ List of input data types present in the tasklist's tasks. Auto-detected by `pala
 {"input_modalities": ["text", "image"]}
 ```
 
-Supported values: `"text"`, `"image"`, `"video"`, `"audio"`. PDF attachments count as `"text"` (auto-extracted by PALACE). If `input_modalities` already exists in `info.json` (e.g., custom tasklists), `palace download` preserves the existing value.
+Supported values: `"text"`, `"image"`, `"video"`, `"audio"`. PDF attachments count as `"text"` for modality reporting (they don't add an extra modality) but are not sent to the model. If `input_modalities` already exists in `info.json` (e.g., custom tasklists), `palace download` preserves the existing value.
 
 !!! note "Backward compatibility"
     The legacy `modalities` key is still read as `input_modalities` if the new key is absent.
@@ -256,14 +257,11 @@ A tasklist with image attachments (auto-detected by `palace download`):
 
 ```json
 {
-    "name": "VLSBench",
-    "id": "Foreshhh/vlsbench",
-    "task_type": "Classification",
+    "name": "Humanity's Last Exam",
+    "id": "cais/hle",
+    "task_type": "QA",
     "input_modalities": ["text", "image"],
-    "output_modalities": ["text"],
-    "task_type_fields": {
-        "labels": [...]
-    }
+    "output_modalities": ["text"]
 }
 ```
 

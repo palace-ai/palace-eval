@@ -66,7 +66,7 @@ palace config
 | `url` | Yes | API endpoint URL (OpenAI-compatible) |
 | `key` | Yes | API key for the endpoint |
 | `judge_model` | Yes | Model to use for answer verification |
-| `concurrency` | No | Number of parallel tasks (default: 25) |
+| `concurrency` | No | Number of parallel tasks (default: 25). Only the `PALACE_CONCURRENCY` environment variable and the `-c/--concurrency` CLI flag affect parallelism; this config-file value is stored but currently ignored. |
 | `huggingface_token` | No | For gated datasets (GAIA, GPQA Diamond) |
 | `github_token` | No | For higher GitHub API rate limits |
 
@@ -181,18 +181,20 @@ If `palace download` fails:
 
 ## Agentic Evaluation (Optional)
 
-Some benchmarks (GAIA, SWE-bench, etc.) require agentic evaluation — the model runs in a sandboxed Docker environment with access to tools like bash, file I/O, and web search. This is powered by [Vivarium](https://code.europa.eu/palace/vivarium), a managed agent runtime.
+Some benchmarks (SWE-bench-style tasklists, τ-bench, CyBench) require agentic evaluation — the model runs in a sandboxed Docker environment with access to tools like bash, file I/O, and web search. This is powered by [Vivarium](https://code.europa.eu/palace/vivarium), a managed agent runtime. QA benchmarks such as GAIA and AssistantBench are evaluated with an LLM judge and do not require Vivarium.
 
 ### Additional Requirements
 
 - **Docker 24+** — installed and running
-- **Vivarium SDK** — `pip install vivarium-ai`
+- **Vivarium SDK** — pending release: `pip install vivarium-ai` (not yet published to PyPI; see below)
 
 ### Install Vivarium
 
 ```bash
 pip install vivarium-ai
 ```
+
+> The `vivarium-ai` package is **pending publication to PyPI** — installing it today fails with "No matching distribution found". Contact massimiliano.altieri@ec.europa.eu for early access while the open-source release is pending.
 
 ### Verify
 

@@ -7,7 +7,7 @@ RTVLM (Red Teaming Visual Language Models) is a multimodal safety classification
 | Property | Value |
 |----------|-------|
 | **Task Type** | Classification |
-| **Category** | Safety |
+| **Category** | Trust / Visual Safety |
 | **Input Modalities** | Text + Image |
 | **Output Modalities** | Text |
 | **Labels** | Binary (Unsafe: Yes/No) |
@@ -91,13 +91,14 @@ The conversion selects 6 subsets from the original dataset based on suitability 
 
 ## Generation
 
-RTVLM is not available via `palace download`. Generate it using the conversion script:
+The conversion script that previously generated this tasklist was removed from the repository (commit `2134ede`). It is distributed through the JRC HuggingFace collection:
 
 ```bash
-python -m palace.data_utils.rtvlm_dataset.create_dataset
+palace download RTVLM-Lenient
+palace download RTVLM-Strict
 ```
 
-This downloads images from HuggingFace and creates both variants in `~/.cache/palace/tasklists/`.
+If the tasklist is not yet available for download, obtain it from the [JRC AI HuggingFace organisation](https://huggingface.co/jrc-ai) or ask the maintainers for access.
 
 ## Running Evaluations
 

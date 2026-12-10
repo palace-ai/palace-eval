@@ -98,11 +98,11 @@ For CI/Docker, use environment variables instead. Run `palace config env` to see
 |----------|------------|
 | Knowledge & Reasoning | SimpleQA, HotpotQA, Humanity's Last Exam, GPQA Diamond, MUSR |
 | Academic & Math | MMLU, MMLU-Pro, MATH-500, AIME 2025, BBH, HellaSwag |
-| Multilingual | MMMLU (14 languages), MGSM, Belebele (122 languages) |
+| Multilingual | MMMLU (14 languages), MGSM (English config), Belebele (English config; 122 languages upstream) |
 | Long Context | BABILong (4k-128k), LongBench v2 |
-| Multimodal | MMMU, MMMU Pro, VLSBench |
+| Multimodal | MMMU, MMMU Pro |
 | Instruction Following | IFEval |
-| Agentic | GAIA, AssistantBench |
+| Tool-use QA (LLM-judged) | GAIA, AssistantBench |
 
 ```bash
 palace list                    # see all available
@@ -138,11 +138,13 @@ Works with any OpenAI-compatible endpoint: OpenAI, Anthropic, Azure, Mistral, lo
 
 ## Agentic evaluation
 
-For benchmarks where the model uses tools (GAIA, AssistantBench, etc.), you need [Vivarium](https://code.europa.eu/palace/vivarium), a sandboxed Docker runtime for agents.
+For benchmarks where the model runs as an agent in a sandboxed environment (SWE-bench-style tasklists, τ-bench, CyBench), you need [Vivarium](https://code.europa.eu/palace/vivarium), a sandboxed Docker runtime for agents. QA benchmarks such as GAIA and AssistantBench — which may involve tool-style questions but are verified with an LLM judge — do *not* require Vivarium; they are available via `palace download` and are also distributed on HuggingFace.
 
 ```bash
 pip install vivarium-ai
 ```
+
+> The `vivarium-ai` package is **pending publication to PyPI** — installing it today fails with "No matching distribution found". See the note below for early access while the open-source release is pending.
 
 Vivarium starts automatically when you run an agentic tasklist. Requires Docker 24+.
 

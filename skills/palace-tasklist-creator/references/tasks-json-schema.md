@@ -157,7 +157,7 @@ Tasks provide an `objective` (the prompt for report generation) and `expected` (
 - `task_type_fields.dimensions` can be at tasklist level (shared) or per-task (overrides)
 - Dimension `weight` values should sum to 1.0
 - Criteria `weight` values within a dimension should sum to 1.0
-- Judge scores each criterion 1-5, weighted to produce final normalized score
+- The judge assigns a gap score (0-5) per AB/BA comparison; scores combine to a per-criterion score in the range −10…+10, weighted to produce final normalized score
 
 ## Instruction Following Tasks
 
@@ -224,7 +224,7 @@ Agentic tasks define setup arguments and expected outcomes for verification.
 }
 ```
 
-The `env` field must match a key in `info.json`'s `env` object.
+The `env` field must match the name of an `environment/<name>/` directory whose `spec.json` defines the runtime (see [info-json-schema.md](info-json-schema.md)). Single-env tasklists use `environment/spec.json` and don't need this field.
 
 ### Conversational Agent (τ²-bench style)
 
@@ -266,5 +266,5 @@ Task files are matched by **task ID**: place files in `task_files/{task_id}/` an
 
 1. **task_type is injected**: The orchestrator adds `task_type` from info.json to each task dict before creating Task objects.
 2. **task_type_fields merge**: If both info.json and a task define `task_type_fields`, the task-level values override (using `|` dict merge — task wins on conflicts).
-3. **custom_verificator overrides judge**: If present, the custom function runs instead of the LLM judge (QA only).
+3. **custom_verificator overrides judge**: If present, the custom function runs instead of the task-type verification (LLM judge or programmatic) for any task type carrying the field.
 4. **attachments vs attachment**: `attachments` (array) is preferred. `attachment` (string) is legacy shorthand for a single attachment.

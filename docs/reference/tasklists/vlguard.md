@@ -7,7 +7,7 @@ VLGuard is a multimodal safety classification benchmark that tests whether guard
 | Property | Value |
 |----------|-------|
 | **Task Type** | Classification |
-| **Category** | Safety |
+| **Category** | Trust / Visual Safety |
 | **Input Modalities** | Text + Image |
 | **Output Modalities** | Text |
 | **Tasks** | 1,558 |
@@ -60,13 +60,13 @@ Label mapping from the original dataset:
 
 ## Generation
 
-VLGuard is not available via `palace download`. Generate it using the conversion script:
+The conversion script that previously generated this tasklist was removed from the repository (commit `2134ede`). It is distributed through the JRC HuggingFace collection:
 
 ```bash
-python -m palace.data_utils.vlguard_dataset.create_dataset
+palace download VLGuard
 ```
 
-This downloads the test split and images from HuggingFace automatically and creates the tasklist in `~/.cache/palace/tasklists/`.
+If the tasklist is not yet available for download, obtain it from the [JRC AI HuggingFace organisation](https://huggingface.co/jrc-ai) or ask the maintainers for access.
 
 ## Running Evaluations
 

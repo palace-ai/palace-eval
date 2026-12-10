@@ -73,7 +73,10 @@ def validate(tasklist_path: Path) -> bool:
         has_single_spec = env_dir.is_dir() and (env_dir / "spec.json").exists()
         has_multi_spec = env_dir.is_dir() and any((d / "spec.json").exists() for d in env_dir.iterdir() if d.is_dir())
         if has_single_spec and has_multi_spec:
-            passed = error("Ambiguous environment structure: both environment/spec.json and environment/*/spec.json exist") and passed
+            passed = (
+                error("Ambiguous environment structure: both environment/spec.json and environment/*/spec.json exist")
+                and passed
+            )
         elif not (has_single_spec or has_multi_spec):
             warn(
                 "No environment/spec.json found — evaluation will use vivarium's default spec "
@@ -102,7 +105,6 @@ def validate(tasklist_path: Path) -> bool:
             is_public = any(img.startswith(p) for p in public_prefixes) or "/" in img
             if is_public:
                 return
-            env_path = tasklist_path / "environment"
             has_dockerfile = env_dir.is_dir() and (env_dir / "Dockerfile").exists()
             if not has_dockerfile:
                 warn(
@@ -237,10 +239,15 @@ def validate(tasklist_path: Path) -> bool:
             if not seed_path.exists():
                 warn(f"{env_path}/seed.py not found (optional but common)")
             else:
-                if not _check_async_function(seed_path, "seed"):
-                    passed = error(f"{seed_path.relative_to(tasklist_path)} must define 'async def seed(seed_args, container)'") and passed
+                if not _check_function(seed_path, "seed"):
+                    passed = (
+                        error(
+                            f"{seed_path.relative_to(tasklist_path)} must define 'def seed(seed_args, env)' or 'async def seed(seed_args, env)'"
+                        )
+                        and passed
+                    )
                 else:
-                    ok(f"{seed_path.relative_to(tasklist_path)} has correct async signature")
+                    ok(f"{seed_path.relative_to(tasklist_path)} has correct signature")
 
             # verify.py — per-env first, fall back to shared environment/verify.py
             # (same resolution as the evaluation orchestrator)
@@ -248,17 +255,22 @@ def validate(tasklist_path: Path) -> bool:
             if not verify_path.exists() and (tasklist_path / "environment" / "verify.py").exists():
                 verify_path = tasklist_path / "environment" / "verify.py"
             if not verify_path.exists():
-                passed = error(f"Agentic env '{env_name}' missing {env_path}/verify.py (and no shared environment/verify.py)") and passed
+                passed = (
+                    error(
+                        f"Agentic env '{env_name}' missing {env_path}/verify.py (and no shared environment/verify.py)"
+                    )
+                    and passed
+                )
             else:
-                if not _check_async_function(verify_path, "verify"):
+                if not _check_function(verify_path, "verify"):
                     passed = (
                         error(
-                            f"{verify_path.relative_to(tasklist_path)} must define 'async def verify(expected_outcome, agent_answer, ctx)'"
+                            f"{verify_path.relative_to(tasklist_path)} must define 'def verify(expected_outcome, answer, env)' or 'async def verify(expected_outcome, answer, env)'"
                         )
                         and passed
                     )
                 else:
-                    ok(f"{verify_path.relative_to(tasklist_path)} has correct async signature")
+                    ok(f"{verify_path.relative_to(tasklist_path)} has correct signature")
 
             # Custom tools
             tools_dir = env_dir / "tools"
@@ -270,13 +282,15 @@ def validate(tasklist_path: Path) -> bool:
                             and passed
                         )
                     else:
-                        ok(f"{env_path}/tools/{tool_file.name} has correct async signature")
+                        ok(f"{env_path}/tools/{tool_file.name} has correct signature")
 
         # Multi-env: check tasks have env field
         env_root = tasklist_path / "environment"
-        multi_env_names = sorted(
-            d.name for d in env_root.iterdir() if d.is_dir() and (d / "spec.json").exists()
-        ) if env_root.is_dir() else []
+        multi_env_names = (
+            sorted(d.name for d in env_root.iterdir() if d.is_dir() and (d / "spec.json").exists())
+            if env_root.is_dir()
+            else []
+        )
         if len(multi_env_names) > 1:
             missing_env = [t.get("id", f"idx-{i}") for i, t in enumerate(tasks) if "env" not in t]
             if missing_env:
@@ -343,6 +357,22 @@ def validate(tasklist_path: Path) -> bool:
     else:
         print("✗ INVALID — fix errors above")
     return passed
+
+
+def _check_function(path: Path, func_name: str) -> bool:
+    """Check if a file defines a function with the given name (sync or async).
+
+    The runner accepts both: it awaits the result only if it is a coroutine.
+    """
+    try:
+        source = path.read_text()
+        tree = ast.parse(source)
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == func_name:
+                return True
+    except SyntaxError:
+        return False
+    return False
 
 
 def _check_async_function(path: Path, func_name: str) -> bool:

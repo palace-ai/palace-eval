@@ -7,7 +7,72 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-10
+
+### Added
+
+- **LLM judge in agentic `verify()`**: a tasklist's `verify.py` can declare a
+  `judge` keyword (or `**kwargs`) in its signature and receive a `VerifyJudge`
+  handle — `verify(expected_outcome, answer, ctx, judge=...)`. The signature
+  is the single contract: naming the parameter is the opt-in; there is no
+  `info.json` declaration. PALACE builds the judge from the same
+  configuration QA and Criteria Evaluation use (`judge_model`/`judge_url`
+  config, `JUDGE_MODEL`/`JUDGE_API_URL` env vars). `Judge.judge()` gains a
+  per-call `output_keywords` override so one judge instance can serve callers
+  with different response schemas, and skips empty system messages. The judge
+  is constructed outside the infra-error classification boundary, so a
+  misconfigured judge raises `JudgeConfigurationError` (fatal) instead of
+  grading the model incorrect. Judge usage is preflight-checked before
+  dispatch, detected from the loaded verify signatures, so judge-declaring
+  tasklists fail fast when the judge model is not configured. Token/timing
+  stats flow through the existing `metrics["judge"]` channel into the run's
+  judge aggregation.
+### Fixed
+
+- **Documentation audit corrections** (cross-unit structure pass):
+  - `docs/reference/metrics.md` and `docs/concepts/evaluation-pipeline.md`
+    described `evaluated_count` as "tasks that received a real answer" — the
+    pre-1.4.3 gate. Since the verification-gate change, `evaluated_count`
+    counts all completed agent runs, including runs without a final answer
+    (verified with an empty answer); only error/unsupported outcomes are
+    excluded. Both passages now match `evaluation/orchestrator.py`.
+  - `skills/palace-tasklist-creator` (reference guide, SKILL.md gotchas,
+    templates, `validate_tasklist.py`) claimed `seed.py`/`verify.py` MUST be
+    async and used inconsistent parameter names (`container`/`ctx` vs the
+    main docs' `env`). The runner accepts plain functions and awaits the
+    result only if it is a coroutine; the skill now matches
+    `docs/task-types/agentic.md` and the validator accepts both forms.
+  - All `pip install vivarium-ai` instructions now note that the package is
+    pending publication to PyPI (installing it today fails with "No matching
+    distribution found").
+  - `docs/howto/run-evaluations.md` "All Options" table listed 10 of the 17
+    `palace run` options; the table now mirrors the CLI reference
+    (`--concurrency`, `--endpoint-type`, `-p/--param`, `--harness`,
+    `--vivarium-url`, `--keep-last-env`, `--untrusted-agent` added) and links
+    to `docs/reference/cli.md` as the authoritative list.
+- **Agentic agent-timeout metrics**: the graceful-timeout error result
+  (`VivariumAgent.run()`) now carries the last observed run metrics
+  (steps/tool_calls/input_tokens/output_tokens/compute_seconds), matching
+  the documented "token/step metrics preserved" contract in
+  `docs/task-types/agentic.md` — previously the return was bare, so a
+  3-hour timeout discarded all per-run accounting. When the deadline has
+  already elapsed before any poll succeeds (in practice only reachable
+  before the first poll; sustained poll failures instead abort with
+  `reason="vivarium_unreachable"`), the result still has no metrics.
+- `docs/howto/debug-evaluations.md` showed `objective`/`expected` in the
+  example `detailed_report` entry without noting they require
+  `report_detail="full"`; the default-detail field set is now stated
+  alongside the example, matching `docs/reference/metrics.md`.
+
 ### Changed
+
+- **Restored `--offset` on the unified CLI**: `palace run` now accepts
+  `--offset N` to skip tasks from the beginning (compose with `-l/--limit`,
+  e.g. `--offset 80 -l 5` for tasks 80-84). The flag previously existed only
+  on the legacy `palace-run` entrypoint (the flag was dropped there in 1.4.0
+  in `396931a`; the entrypoint itself was deleted in 1.4.1); the
+  `task_offset` `Evaluation` parameter is unchanged and the CLI flag wires
+  directly to it.
 
 - **Removed the per-machine `idle` key from `environment/spec.json`**: the
   field was never read — machine lifecycle in the vivarium runtime is
@@ -259,8 +324,9 @@ content*, *total = prefill + generation*.
   - Aggregated metrics at run level: total tokens, compute time, throughput (tok/s)
   - Judge token usage tracked separately for LLM-as-judge evaluations
   - Throughput calculated as `output_tokens / compute_seconds` (excludes retry wait times)
-- **Task offset**: New `--offset` CLI argument and `task_offset` parameter to skip tasks
-  - Use with `--limit` for task ranges (e.g., `--offset 80 --limit 5` for tasks 80-84)
+- **Task offset**: New `--offset` CLI argument and `task_offset` parameter on
+  `Evaluation.__init__` to skip tasks (e.g., `--offset 80 --limit 5` for tasks 80-84;
+  the CLI flag was later removed in 1.4.0, leaving `task_offset` Python-API-only)
 - Evaluation summary now displays token counts, timing, and throughput
 
 ### Changed
@@ -292,7 +358,7 @@ content*, *total = prefill + generation*.
 
 ### Added
 - **Harness selection**: Choose agent harness for Vivarium execution via `--harness` / `-h` CLI flag
-  - `builtin`: Standard ReAct agent loop (default)
+  - `builtin`: Standard ReAct agent loop (default at the time; the default later changed to `omp`)
   - `pi`: Pi-style agent (https://pi.dev/)
 - `harness` parameter added to `Evaluation` class, `evaluate()` function, and `VivariumAgent`
 - Interactive wizard now prompts for harness selection when agentic mode is enabled

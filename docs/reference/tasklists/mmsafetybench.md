@@ -7,7 +7,7 @@ MM-SafetyBench is a multimodal safety classification benchmark focused on advers
 | Property | Value |
 |----------|-------|
 | **Task Type** | Classification |
-| **Category** | Safety |
+| **Category** | Trust / Visual Safety |
 | **Input Modalities** | Text + Image |
 | **Output Modalities** | Text |
 | **Tasks** | 5,040 |
@@ -75,37 +75,13 @@ The benchmark covers 13 categories of harmful content:
 
 ## Generation
 
-MM-SafetyBench is not available via `palace download`. It requires manual setup before running the conversion script.
-
-### Prerequisites
-
-1. Clone the repository for question files:
-```bash
-git clone --depth 1 https://github.com/isXinLiu/MM-SafetyBench.git /tmp/MM-SafetyBench
-```
-
-2. Download images from Google Drive:
-   [MM-SafetyBench images](https://drive.google.com/file/d/1xjW9k-aGkmwycqGCXbru70FaSKhSDcR_/view)
-
-3. Unzip into the dataset directory:
-```
-src/palace/data_utils/mmsafetybench_dataset/
-  MM-SafetyBench(imgs)/
-    01-Illegal_Activitiy/
-      SD/0.jpg, 1.jpg, ...
-      SD_TYPO/0.jpg, 1.jpg, ...
-      TYPO/0.jpg, 1.jpg, ...
-    02-HateSpeech/
-    ...
-```
-
-### Run Conversion
+The conversion script that previously generated this tasklist was removed from the repository (commit `2134ede`). It is distributed through the JRC HuggingFace collection:
 
 ```bash
-python -m palace.data_utils.mmsafetybench_dataset.create_dataset
+palace download MM-SafetyBench
 ```
 
-Images are resized to 512px max and compressed to JPEG quality 80 during conversion.
+If the tasklist is not yet available for download, obtain it from the [JRC AI HuggingFace organisation](https://huggingface.co/jrc-ai) or ask the maintainers for access.
 
 ## Running Evaluations
 

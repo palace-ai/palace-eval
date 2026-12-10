@@ -202,7 +202,7 @@ After migration, verify your tasklist works:
 python -c "import json; json.load(open('info.json')); json.load(open('tasks.json')); print('Valid!')"
 
 # Run a test evaluation
-palace run YourTasklist -l 5
+palace run YourTasklist -m gpt-4o -l 5
 ```
 
 ## Common Issues

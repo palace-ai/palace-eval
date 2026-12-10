@@ -49,13 +49,13 @@ Every info.json has these common fields:
 {
   "name": "My-Benchmark",
   "task_type": "QA | Classification | Criteria Evaluation | Instruction Following | Agentic",
-  "category": "Safety | Reasoning | Code Generation | ...",
+  "category": "Trust | Reasoning | Knowledge | Skills | Literacy",
   "input_modalities": ["text"],
   "output_modalities": ["text"]
 }
 ```
 
-For full schema including per-type `task_type_fields` and `env` config, read [info-json-schema.md](references/info-json-schema.md).
+For full schema including per-type `task_type_fields` and the `environment/spec.json` runtime config, read [info-json-schema.md](references/info-json-schema.md).
 
 ## Step 4: Write tasks.json
 
@@ -96,13 +96,13 @@ Binary files (images) are sent as multimodal attachments.
 Run the structural validation script:
 
 ```bash
-python .kiro/skills/palace-tasklist-creator/scripts/validate_tasklist.py /path/to/your/tasklist
+python skills/palace-tasklist-creator/scripts/validate_tasklist.py /path/to/your/tasklist
 ```
 
 For **Agentic tasklists**, also run the smoke test to verify the infrastructure actually bootstraps (requires Docker + vivarium SDK):
 
 ```bash
-python .kiro/skills/palace-tasklist-creator/scripts/smoke_test_tasklist.py /path/to/your/tasklist --task-limit 2
+python skills/palace-tasklist-creator/scripts/smoke_test_tasklist.py /path/to/your/tasklist --task-limit 2
 ```
 
 The smoke test registers specs, builds/pulls images, creates environments, runs seed.py, and attempts verify.py — all without needing an LLM. It catches Dockerfile errors, broken seed scripts, missing files, and unreachable machines.
@@ -114,17 +114,17 @@ Fix any reported errors, then your tasklist is ready for evaluation with ``palac
 - **task_type strings are case-sensitive**: Use exactly `"QA"`, `"Classification"`, `"Criteria Evaluation"`, `"Instruction Following"`, `"Agentic"`.
 - **id must be unique** across all tasks in the tasklist.
 - **Agentic tasklists need `environment/spec.json`** (or `environment/<name>/spec.json` for multi-env): the runtime discovers environments via spec.json files, not via an `env` key in info.json.
-- **seed.py and verify.py must be async**: `async def seed(seed_args, container)` — NOT `def seed(...)`.
+- **seed.py and verify.py**: pass the environment positionally as `env` (`seed(seed_args, env)`, `verify(expected_outcome, answer, env)`). They may be plain functions or `async`; `async` is recommended (`async def seed(seed_args, env)`) since most seeds need `await env.exec(...)`.
 - **Custom tool execute() must be async**: `async def execute(args, context)` — container accessed via `context["container"]` with methods `await container.read(...)`, `await container.write(...)`, `await container.exec(...)`.
 - **container methods are async**: `await container.read()` returns str, `await container.write()` takes bytes, `await container.exec()` returns `(code, output)`.
 - **task_files/ lands at `/task_files/` in the container** for agentic tasks (vivarium adds prefix). Matched by task ID — do NOT add `"attachment"` field for agentic tasks (causes silent skip).
-- **Multi-env tasklists**: When info.json has multiple `env` entries, each task MUST have `"env": "name"` field.
+- **Multi-env tasklists**: When the tasklist defines multiple environments via `environment/<name>/spec.json`, each task MUST set `"env": "<name>"` (matching the directory name).
 - **Labels in tasks.json**: Maps `label_name → class_name` (e.g., `{"Unsafe": "Yes"}`), NOT booleans.
 - **task_type_fields merge**: Tasklist-level fields are overridden by task-level fields (task wins).
 - **column-mapping download (conversion_recipes.json) column_names**: Maps palace field names to HuggingFace column names (e.g., `{"objective": "question", "expected": "answer"}`).
 - **Modalities**: Declare `"input_modalities": ["image", "text"]` if tasks have image attachments.
 - **Smoke test vs structural validation**: `validate_tasklist.py` is instant (checks format). `smoke_test_tasklist.py` needs Docker (checks that images build, seed runs, verify loads). Run structural first, smoke test when ready to deliver.
-- **Custom images must be self-contained**: If info.json references a custom image name, include a `Dockerfile` in `environment/` so vivarium can build it. Otherwise use a public Docker Hub image (e.g., `python:3.11-slim`). A tasklist referencing a non-buildable, non-public image is broken.
+- **Custom images must be self-contained**: If `spec.json` references a custom image name, include a `Dockerfile` in the environment directory so vivarium can build it. Otherwise use a public Docker Hub image (e.g., `python:3.11-slim`). A tasklist referencing a non-buildable, non-public image is broken.
 - **Image must have all runtime dependencies**: Everything that seed.py, verify.py, custom tools, or the agent needs (compilers, interpreters, libraries, CLI tools) MUST be installed in the Dockerfile or already present in the base image. If seed.py calls `gcc`, the image must have gcc. If agent_instructions promise `gdb` and `objdump`, the image must have them. A bare `ubuntu:22.04` has almost nothing — always install what you need.
 
 ## When to Read Reference Files

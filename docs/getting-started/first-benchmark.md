@@ -146,14 +146,27 @@ palace run EuropeanCapitals -m gpt-4o
 You'll see output like:
 
 ```
-Running EuropeanCapitals (5 tasks)
-[1/5] capitals_001 ✓
-[2/5] capitals_002 ✓
-[3/5] capitals_003 ✓
-[4/5] capitals_004 ✓
-[5/5] capitals_005 ✓
+Evaluating (run 1/1)
+🤖 agent  gpt-4o
+📜 on tasklist EuropeanCapitals
+⚖️  judge gpt-4o
 
-Accuracy: 5/5 (100.0%)
+[1/5] capitals_001: ✓ (1.2s)
+[2/5] capitals_002: ✓ (1.1s)
+[3/5] capitals_003: ✓ (1.3s)
+[4/5] capitals_004: ✓ (1.0s)
+[5/5] capitals_005: ✓ (1.2s)
+
+╭─ Evaluation Report ──────────────────────────╮
+│                                              │
+│  🤖 gpt-4o on 📜 EuropeanCapitals            │
+│                                              │
+│  📊 5 correct (100% accuracy)                │
+│  ⏱️  Time: 5.8s compute, 5.8s wall            │
+│  🔢 Tokens: N/A (not supported by endpoint)  │
+│                                              │
+╰──────────────────────────────────────────────╯
+
 Results saved to ~/.cache/palace/results/eval.jsonl
 ```
 
@@ -169,7 +182,7 @@ The output contains a `detailed_report` with each task's result (keyed by task I
 
 ```json
 {
-    "agent": "gpt-4o",
+    "model": "gpt-4o",
     "tasklist": "EuropeanCapitals",
     "accuracy": 1.0,
     "metrics": {
@@ -177,9 +190,17 @@ The output contains a `detailed_report` with each task's result (keyed by task I
         "evaluated_count": 5,
         "correct_count": 5,
         "skipped_count": 0,
-        "total_time": 12.5,
+        "error_count": 0,
+        "unsupported_count": 0,
+        "accuracy": 1.0,
         "task_type": {},
-        "agent": {}
+        "agent": {},
+        "operational": {
+            "reasoning_status": "none",
+            "timing": {"total_seconds": 5.8, "wall_seconds": 5.8},
+            "tokens": {"input_tokens": null, "output_tokens": null, "total_tokens": null},
+            "attempts": {"total": 5, "max": 1}
+        }
     },
     "detailed_report": {
         "capitals_001": {

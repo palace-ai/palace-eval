@@ -24,7 +24,8 @@ This example follows the DeepResearchBench structure with hierarchical dimension
     "name": "ResearchReportBench",
     "id": "my-org/ResearchReportBench",
     "version": "1.0.0",
-    "category": "Deep Research",
+    "category": "Skills",
+    "subcategory": "Web Research",
     "task_type": "Criteria Evaluation",
     "task_type_fields": {
         "dimensions": [
@@ -196,7 +197,7 @@ Results include detailed scoring. Each task in `detailed_report` is keyed by tas
 }
 ```
 
-This is the structure for a single task within the `detailed_report` object, keyed by task ID (e.g., `"report_001": {...}`). Use `--report-detail=full` to include `objective` and `expected` fields.
+This is the structure for a single task within the `detailed_report` object, keyed by task ID (e.g., `"report_001": {...}`). Pass `report_detail="full"` to the Python API to include `objective` and `expected` fields.
 
 ### Interpreting Scores
 

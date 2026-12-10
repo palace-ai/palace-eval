@@ -49,7 +49,8 @@ Add an entry to `conversion_recipes.json`:
     "objective": "question",
     "expected": "answer"
   },
-  "category": "General Knowledge",
+  "category": "Knowledge",
+  "subcategory": "General Knowledge",
   "task_type": "QA"
 }
 ```
@@ -70,7 +71,8 @@ Add an entry to `conversion_recipes.json`:
     "attachment": "file_name"
   },
   "attachment_path": "files/validation",
-  "category": "Agentic",
+  "category": "Skills",
+  "subcategory": "Tool Use",
   "task_type": "QA"
 }
 ```
@@ -83,15 +85,16 @@ If the benchmark has multiple meaningful splits (e.g., difficulty levels):
 
 ```json
 {
-  "name": "BABILong-32k",
+  "name": "BABILong",
   "id": "RMT-team/babilong",
-  "config": "32k",
+  "config": ["4k", "8k", "16k", "32k", "64k", "128k"],
   "split": ["qa1", "qa2", "qa3", "qa4", "qa5"],
+  "group_from": "config",
   ...
 }
 ```
 
-This creates separate tasklists: `BABILong-32k-qa1`, `BABILong-32k-qa2`, etc.
+This groups the configs into a single tasklist (e.g. `BABILong`) instead of creating one per config.
 
 ### Inline Attachments
 
@@ -228,7 +231,7 @@ ls ~/.cache/palace/tasklists/MyBenchmark/task_files/
 Verify the benchmark works end-to-end:
 
 ```bash
-palace run MyBenchmark -l 5
+palace run MyBenchmark -m gpt-4o -l 5
 ```
 
 ## Configuration Reference
@@ -239,7 +242,7 @@ palace run MyBenchmark -l 5
 |-------|------|-------------|
 | `name` | string | Display name and folder name |
 | `id` | string | HuggingFace dataset ID |
-| `task_type` | string | `QA`, `Classification`, or `Criteria Evaluation` |
+| `task_type` | string | `QA`, `Classification`, `Criteria Evaluation`, `Instruction Following`, or `Agentic` |
 | `column_names.objective` | string | Column with task prompt |
 
 ### Optional Fields
@@ -255,6 +258,7 @@ palace run MyBenchmark -l 5
 | `attachment_path` | string | `"task_files"` | Path prefix for files |
 | `inline_attachment` | boolean | `false` | Attachment is inline content |
 | `category` | string | — | Benchmark category |
+| `subcategory` | string | — | Benchmark subcategory, must belong to `category` |
 | `task_type_fields` | object | — | Task type configuration |
 | `default_labels` | object | — | Default labels for all tasks |
 | `label_mapping` | object | — | Value transformation map |

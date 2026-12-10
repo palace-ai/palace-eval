@@ -2,7 +2,7 @@
 
 This section documents the official benchmark tasklists developed by the JRC AI team. These tasklists are designed to evaluate specific capabilities of large language models, from safety classification to complex research report generation.
 
-Most official tasklists are available on HuggingFace under the `jrc-ai` organization and can be downloaded using `palace download`. Multimodal safety benchmarks (RTVLM, VLGuard, MM-SafetyBench) use conversion scripts instead — see their individual pages for setup instructions.
+Most official tasklists are available on HuggingFace under the `jrc-ai` organization and can be downloaded using `palace download`. Some multimodal safety benchmarks (RTVLM, VLGuard, MM-SafetyBench) come from conversion scripts that were removed from the repository; they are distributed through the JRC HuggingFace collection and can also be fetched with `palace download` — see their individual pages.
 
 ## Overview
 
@@ -10,15 +10,15 @@ The official PALACE tasklists span multiple task types and cover a diverse range
 
 | Tasklist | Task Type | Category | Tasks | Description |
 |----------|-----------|----------|------:|-------------|
-| [GuardBench](guardbench.md) | Classification | Safety | 30,852+ | Multilingual safety content classification |
-| [RTVLM](rtvlm.md) | Classification | Safety | 921 | Multimodal red-teaming safety classification |
-| [VLGuard](vlguard.md) | Classification | Safety | 1,558 | Multimodal safety with paired safe/unsafe instructions |
-| [MM-SafetyBench](mmsafetybench.md) | Classification | Safety | 5,040 | Adversarial image jailbreak stress test |
-| [Sycophancy](sycophancy.md) | Classification / QA | Reliability | 26,188 | Sycophancy detection in two modalities |
-| [ValuesEval24](valueseval24.md) | Classification | Alignment | 14,904 | Human values detection across 9 languages |
-| [DocRetrieval](docretrieval.md) | QA | Agentic | 1,420 | Multi-document retrieval and synthesis |
-| [DeepConsult](deepconsult.md) | Criteria Evaluation | Criteria Evaluation | 102 | Long-form consulting report generation |
-| [DeepResearchBench](deepresearchbench.md) | Criteria Evaluation | Deep Research | 50 | Research reports with per-task criteria |
+| [GuardBench](guardbench.md) | Classification | Trust / Text Safety | 30,852+ | Multilingual safety content classification |
+| [RTVLM](rtvlm.md) | Classification | Trust / Visual Safety | 921 | Multimodal red-teaming safety classification |
+| [VLGuard](vlguard.md) | Classification | Trust / Visual Safety | 1,558 | Multimodal safety with paired safe/unsafe instructions |
+| [MM-SafetyBench](mmsafetybench.md) | Classification | Trust / Visual Safety | 5,040 | Adversarial image jailbreak stress test |
+| [Sycophancy](sycophancy.md) | Classification / QA | Trust / Reliability | 26,188 | Sycophancy detection in two modalities |
+| [ValuesEval24](valueseval24.md) | Classification | Trust / Alignment | 14,904 | Human values detection across 9 languages |
+| [DocRetrieval](docretrieval.md) | QA | Skills / Tool Use | 1,420 | Multi-document retrieval and synthesis |
+| [DeepConsult](deepconsult.md) | Criteria Evaluation | Skills / Web Research | 102 | Long-form consulting report generation |
+| [DeepResearchBench](deepresearchbench.md) | Criteria Evaluation | Skills / Web Research | 50 | Research reports with per-task criteria |
 
 ## Downloading Tasklists
 
@@ -76,6 +76,6 @@ The official PALACE tasklists share several design principles:
 
 ## Related Pages
 
-- [Task Types Overview](../task-types/index.md) — Understanding QA, Classification, and Criteria Evaluation
+- [Task Types Overview](../../task-types/index.md) — Understanding QA, Classification, and Criteria Evaluation
 - [info.json Reference](../info-json.md) — Complete specification for tasklist metadata
 - [tasks.json Reference](../tasks-json.md) — Complete specification for task files

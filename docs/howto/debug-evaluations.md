@@ -22,11 +22,18 @@ Each task in `detailed_report` includes:
     "actual": "Milan is the largest city in Italy.",
     "is_correct": false,
     "reasoning": "The answer mentions Milan, which is not the capital...",
-    "elapsed_time": 1.2
+    "operational": {"timing": {"wall_seconds": 1.2}}
 }
 ```
 
 The `reasoning` field explains why the judge marked it incorrect.
+
+With the default `report_detail`, the entry contains only `actual`,
+`is_correct`, `outcome`, `is_skipped`, `skip_reason`, `reason`, `reasoning`,
+and `operational`; it may also include a `metrics` object when the task's
+verification or analyzers report one, and agentic tasks additionally report `steps` and
+`tool_calls` at the entry root. `objective`/`expected` appear only with
+`report_detail="full"`.
 
 ### QA Judge Issues
 
@@ -109,7 +116,7 @@ Negative scores mean the reference was better for that criterion. For hierarchic
 PALACE outputs evaluation progress to the console using rich formatting. To see detailed per-task output including prompts, model responses, and judge verdicts, reduce the task limit and observe the console output:
 
 ```bash
-palace run MyBenchmark -l 3
+palace run MyBenchmark -m gpt-4o -l 3
 ```
 
 Or in Python:
@@ -167,7 +174,7 @@ For QA tasks, the judge sees a prompt constructed from your criterion and refere
 Test a single task to isolate issues:
 
 ```bash
-palace run MyBenchmark -l 1
+palace run MyBenchmark -m gpt-4o -l 1
 ```
 
 Or create a minimal test tasklist:
@@ -211,7 +218,7 @@ curl -H "Authorization: Bearer $OPENAI_LIKE_API_KEY" \
 
 If you see 429 errors:
 
-- PALACE retries automatically with exponential backoff
+- PALACE retries automatically with a fixed escalating wait schedule (10s, 10s, 10s, 20s, …)
 - Use `-l` to run fewer tasks per session
 - Check your API tier limits
 

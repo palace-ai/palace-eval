@@ -7,7 +7,7 @@ DeepConsult is a report generation benchmark that evaluates a model's ability to
 | Property | Value |
 |----------|-------|
 | **Task Type** | Criteria Evaluation |
-| **Category** | Criteria Evaluation |
+| **Category** | Skills / Web Research |
 | **Total Tasks** | 102 |
 | **Reference Source** | OpenAI Deep Research |
 | **Report Length** | 2,000–15,000+ words |
@@ -67,7 +67,8 @@ Reference reports typically range from 2,000 to 15,000+ words, depending on topi
     "id": "jrc-ai/DeepConsult",
     "version": "1.0.0",
     "original": true,
-    "category": "Criteria Evaluation",
+    "category": "Skills",
+    "subcategory": "Web Research",
     "task_type": "Criteria Evaluation"
 }
 ```
@@ -131,7 +132,7 @@ palace run DeepConsult -m gpt-4o -l 5
 
 ### Metrics
 
-- **Win rate**: Percentage of reports judged better than or equal to reference
+- **Win rate**: Percentage of reports judged strictly better than the reference (ties do not count)
 - **Average score**: Mean normalized score across all tasks
 - **Per-criterion breakdown**: Performance on individual quality dimensions
 

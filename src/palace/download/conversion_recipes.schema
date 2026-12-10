@@ -30,7 +30,8 @@
         "inline_attachment": "true if attachment column contains file content (base64/text), not filenames",
 
         # Metadata (optional)
-        "category": "Benchmark category (e.g., 'Safety', 'Agentic', 'Long Context')",
+        "category": "Benchmark category (one of: Reasoning, Knowledge, Trust, Skills, Literacy)",
+        "subcategory": "Benchmark subcategory, must belong to the chosen category (e.g. 'General Knowledge' for 'Knowledge')",
 
         # Task type configuration (optional, required for Classification)
         "task_type_fields": {

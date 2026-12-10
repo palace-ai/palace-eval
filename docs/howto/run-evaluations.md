@@ -34,6 +34,8 @@ palace run SWE-bench -m o3-mini --agentic
 
 ### All Options
 
+The table below mirrors the [CLI reference](../reference/cli.md#palace-run), which remains the authoritative list.
+
 | Option | Description | Default |
 |--------|-------------|---------|
 | `-m`, `--model` | Model name to evaluate | Required |
@@ -45,6 +47,13 @@ palace run SWE-bench -m o3-mini --agentic
 | `--runs` | Number of runs to perform | 1 |
 | `--agentic` | Run in sandboxed environment via Vivarium | Auto-detect |
 | `-y`, `--yes` | Skip confirmation prompts | False |
+| `-c`, `--concurrency` | Number of concurrent tasks | `25` (`PALACE_CONCURRENCY` overrides) |
+| `-e`, `--endpoint-type` | API type: `openai`, `anthropic`, `azure`, or `mcp` | Auto-detected from model name |
+| `-p`, `--param KEY=VALUE` | Extra model parameter (repeatable; values parsed as JSON literals) | None |
+| `--harness, -h` | Agent harness for Vivarium: `builtin`, `pi`, or `omp` | `omp` |
+| `--vivarium-url` | Vivarium service URL | From config (`vivarium_url` / `VIVARIUM_URL`) |
+| `--keep-last-env` | Keep the last agentic environment alive for debugging | False |
+| `--untrusted-agent` | Hardened mode: destroy and recreate agent environment before verification | False |
 
 **Best for**: Scripted evaluations, CI/CD pipelines, batch processing.
 
@@ -116,16 +125,24 @@ See [Model Adapters](model-adapters.md) for the full adapter reference.
 | Parameter | Type | Description | Default |
 |-----------|------|-------------|---------|
 | `run_name` | str | Name for this evaluation run | Required |
-| `output_folder` | str | Output directory | Required |
+| `output_folder` | str or Path | Output directory for results | Optional (`~/.cache/palace/results/`) |
 | `url` | str | API endpoint URL | Required |
 | `token` | str | API authentication token | None |
 | `name` | str | Model name | Required |
-| `tasklist` | str | Name of the benchmark | Required |
+| `tasklist` | str or list[str] | Benchmark name, or a list of benchmark names to evaluate in sequence | Required |
 | `limit` | int | Maximum tasks to run | None (all) |
 | `runs_per_configuration` | int | Number of runs | 1 |
-| `endpoint_type` | str | `"auto"`, `"openai"`, `"anthropic"`, `"azure"`, or `"mcp"` | `"auto"` |
+| `endpoint_type` | str | `"openai"`, `"anthropic"`, `"azure"`, or `"mcp"` | Auto-detected from the model name if omitted |
 | `io_adapter` | dict | I/O adapter config (see [Model Adapters](model-adapters.md)) | None |
-| `on_task_complete` | callable | Callback invoked after each task with `(current, total)` for progress tracking | None |
+| `on_task_complete` | callable | Callback invoked after each task with `(current, total, result)`, where `result` is the `TaskResult`, for progress tracking | None |
+| `agentic` | bool | Force agentic (`True`) or non-agentic (`False`) execution; auto-detected per tasklist when `None` | None |
+| `concurrency` | int | Number of tasks to run concurrently (`PALACE_CONCURRENCY` overrides) | None (25) |
+| `vivarium_url` | str | Vivarium service URL for agentic execution | None (`VIVARIUM_URL` env, else auto-start; config fallback is CLI-only) |
+| `judge_config` | JudgeConfig | Judge endpoint configuration (URL, key, model) for LLM-judged task types | None (built from `judge_*` config) |
+| `harness` | str | Agent harness for Vivarium: `"builtin"`, `"pi"`, or `"omp"` | None (`"omp"`) |
+| `untrusted_agent` | bool | Hardened mode: destroy and recreate the agent environment before verification | False |
+| `model_extra_params` | dict | Extra model parameters merged into API calls | None |
+| `report_detail` | str | Report verbosity: `"none"`, `"default"`, or `"full"` | `"default"` |
 
 !!! tip "Anthropic Models"
     For direct Anthropic API access, set `endpoint_type="anthropic"` and use `url="https://api.anthropic.com"` with your Anthropic API key.
@@ -144,6 +161,6 @@ See [Model Adapters](model-adapters.md) for the full adapter reference.
 
 ## Next Steps
 
-- [Understanding Results](../concepts/evaluation-pipeline.md#output-format) — How to interpret evaluation output
+- [Understanding Results](../concepts/evaluation-pipeline.md#6-results) — How to interpret evaluation output
 - [Model Adapters](model-adapters.md) — Configure I/O transformations for specialized models
 - [Creating Benchmarks](../getting-started/first-benchmark.md) — Build your own benchmark

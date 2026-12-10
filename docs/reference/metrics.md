@@ -20,11 +20,11 @@ Each line represents a complete evaluation run containing all task results.
 | `tasklist` | string | Name of the tasklist evaluated |
 | `accuracy` | float | Overall accuracy (0.0 to 1.0) |
 | `metrics` | object | Aggregated metrics (see below) |
-| `detailed_report` | object | Per-task results keyed by task ID. Omitted with `--report-detail=none`. |
+| `detailed_report` | object | Per-task results keyed by task ID. Omitted when `report_detail="none"`. |
 
 ## Metrics Object
 
-The `metrics` object is organized into three sections: run-level counters at the top, task-type-specific metrics under `task_type`, and agent execution metrics under `agent`.
+The `metrics` object is organized into three sections: run-level counters at the top, task-type-specific metrics under `task_type`, and agent execution metrics under `agent`. The `agent` section is empty in all current runs (see [Agent Execution Metrics](#agent-execution-metrics-agent) below).
 
 ```json
 {
@@ -32,7 +32,6 @@ The `metrics` object is organized into three sections: run-level counters at the
     "evaluated_count": 9,
     "correct_count": 7,
     "skipped_count": 1,
-    "total_time": 45.2,
     "accuracy": 0.778,
     "task_type": { },
     "agent": { }
@@ -46,11 +45,26 @@ Always present regardless of task type.
 | Field | Type | Description |
 |-------|------|-------------|
 | `task_count` | int | Total number of tasks (including skipped) |
-| `evaluated_count` | int | Tasks that received a real answer from the agent |
+| `evaluated_count` | int | Tasks that were graded: completed agent runs, including runs that finished without a final answer (verified with an empty answer). Excluded only for error/unsupported outcomes. |
 | `correct_count` | int | Tasks that passed verification |
 | `skipped_count` | int | Tasks excluded from accuracy due to infrastructure failures |
-| `total_time` | float | Total evaluation time in seconds |
+| `error_count` | int | Tasks that failed with infrastructure/agent errors (excluded from accuracy) |
+| `unsupported_count` | int | Tasks skipped due to model capability limitations (excluded unless `penalize_unsupported`) |
 | `accuracy` | float | `correct_count / evaluated_count` (0.0 to 1.0). Skipped tasks are excluded from the denominator. |
+| `judge` | object | Present only when judge statistics were recorded. See below. |
+| `per_group` | object | Present only when tasks carry a `group` field. Maps each group name to the same aggregate structure as `metrics.task_type`, computed over that group's tasks only. |
+
+#### Judge Metrics (`metrics.judge`)
+
+Emitted when the run used an LLM judge (QA / Criteria Evaluation) and any judge
+token usage or compute time was recorded:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `input_tokens` | int \| null | Input tokens consumed by judge verification calls |
+| `output_tokens` | int \| null | Output tokens consumed by judge verification calls |
+| `total_tokens` | int \| null | Sum of input and output judge tokens |
+| `compute_seconds` | float | Wall-clock seconds spent in judge verification |
 
 ### Task-Type Metrics (`task_type`)
 
@@ -109,7 +123,6 @@ Present when evaluating Criteria Evaluation tasklists in absolute mode (e.g., He
 |-------|------|-------------|
 | `task_type.avg_normalized_score` | float | Average rubric score across all tasks (0.0 to 1.0) |
 | `task_type.per_dimension_avg.<name>` | float | Average criterion satisfaction rate per dimension |
-| `task_type.per_criteria_avg.<name>` | float | Average satisfaction rate per criterion |
 
 #### Instruction Following
 
@@ -121,21 +134,23 @@ Present when evaluating Instruction Following tasklists (e.g., IFEval).
 
 ### Agent Execution Metrics (`agent`)
 
-Present when the agent produces execution statistics (agentic evaluation via Vivarium). These metrics are nested under the `agent` key.
+The `agent` object is **empty in all current runs**, for every agent type — including `VivariumAgent`.
 
-For `OpenAIAPIAgent` and `MCPAgent`, the `agent` object is empty (no execution stats available).
+These metrics are computed by `compute_agent_metrics()` only when report entries carry `n_steps` / `n_toolcalls` execution stats, and no agent currently emits keys with those names (`VivariumAgent` reports `steps` / `tool_calls`, which are copied to the report entry root under those names — a different key set). The table below documents the metric names that would be emitted if a future agent produced such stats; it does **not** describe current output.
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `agent.pass@{k}s` | float | Fraction of tasks passed within k steps (k = 1, 3, 6, 10) |
-| `agent.pass@{k}tc` | float | Fraction of tasks passed within k tool calls (k = 1, 3, 6, 10) |
-| `agent.avg_n_steps` | float | Average steps per task |
-| `agent.avg_n_steps_passed` | float | Average steps for passed tasks |
-| `agent.avg_n_steps_failed` | float | Average steps for failed tasks |
-| `agent.avg_n_toolcalls` | float | Average tool calls per task |
-| `agent.avg_n_toolcalls_passed` | float | Average tool calls for passed tasks |
-| `agent.avg_n_toolcalls_failed` | float | Average tool calls for failed tasks |
-| `agent.tool_hallucination_rate` | float | Fraction of tool calls that targeted non-existent tools |
+Agentic runs report step and tool-call aggregates instead under `metrics.task_type` (`avg_steps`, `avg_tool_calls`) — see [Agentic](../task-types/agentic.md#metrics).
+
+| Field | Condition | Type | Description |
+|-------|-----------|------|-------------|
+| `agent.pass@{k}s` | report entries carry `n_steps` | float | Fraction of tasks passed within k steps (k = 1, 3, 6, 10) |
+| `agent.pass@{k}tc` | report entries carry `n_toolcalls` | float | Fraction of tasks passed within k tool calls (k = 1, 3, 6, 10) |
+| `agent.avg_n_steps` | report entries carry `n_steps` | float | Average steps per task |
+| `agent.avg_n_steps_passed` | report entries carry `n_steps` | float | Average steps for passed tasks |
+| `agent.avg_n_steps_failed` | report entries carry `n_steps` | float | Average steps for failed tasks |
+| `agent.avg_n_toolcalls` | report entries carry `n_toolcalls` | float | Average tool calls per task |
+| `agent.avg_n_toolcalls_passed` | report entries carry `n_toolcalls` | float | Average tool calls for passed tasks |
+| `agent.avg_n_toolcalls_failed` | report entries carry `n_toolcalls` | float | Average tool calls for failed tasks |
+| `agent.tool_hallucination_rate` | report entries carry `n_toolcalls` | float | Fraction of tool calls that targeted non-existent tools |
 
 ## Per-Task Fields (`detailed_report`)
 
@@ -146,12 +161,14 @@ Each task in `detailed_report` is keyed by task ID and contains:
 | `actual` | string\|null | Raw model response. `null` if the agent did not respond. |
 | `is_correct` | boolean | Whether the task passed verification. Always `false` for skipped tasks. |
 | `is_skipped` | boolean | Whether the task was excluded from metrics due to an infrastructure failure. Always present. |
+| `outcome` | string | Task outcome: `"correct"` or `"incorrect"` for graded runs, `"error"` (infrastructure/agent failure) or `"unsupported"` (model capability limitation) for skipped runs. Always present. |
+| `reason` | string\|null | Raw agent or infrastructure failure string (e.g. `agent_error: ...`, `timeout`). `null` for successful runs. Always present. |
 | `skip_reason` | string\|null | Machine-readable reason for skipping. `null` for non-skipped tasks. Always present. |
 | `reasoning` | string\|null | Judge or verification explanation. `null` for skipped tasks. |
 | `operational` | object | Operational metrics bucket for this task (see below) |
 | `metrics` | object | Task-type-specific per-task metrics (optional) |
-| `objective` | string | The prompt sent to the model. Only present with `--report-detail=full`. |
-| `expected` | string\|null | Expected output. Only present with `--report-detail=full`. |
+| `objective` | string | The prompt sent to the model. Only present with `report_detail="full"`. |
+| `expected` | string\|null | Expected output. Only present with `report_detail="full"`. |
 
 ### Per-Task Operational Metrics (`operational`)
 
@@ -305,10 +322,11 @@ When `is_skipped` is `true`, `skip_reason` contains one of these values:
 
 | Value | Description |
 |-------|-------------|
-| `no_response` | The agent did not produce a response. This covers convergence failures and API timeouts after all retries. Note: an agent run that *completes* without emitting final text is not skipped — it is verified with an empty answer (see "Empty answers" below). |
+| `no_response` | The agent aborted with a convergence failure (`ConvergenceError`). No built-in agent currently raises this; the value is reserved. API timeouts after retries surface as `agent_error` instead, and Vivarium wall-clock timeouts as `timeout`. Note: an agent run that *completes* without emitting final text is not skipped — it is verified with an empty answer (see "Empty answers" below). |
 | `agent_error` | The agent raised an unexpected exception during execution. |
-| `verification_error` | The verification pipeline failed — for example, the judge could not parse its own output after multiple retries, or returned an invalid judgement value. |
-| `unsupported_attachment` | The task has an attachment that is neither text nor a recognized image format. |
+| `timeout` | The Vivarium agent run exceeded its wall-clock timeout before completing. |
+| `unsupported_attachment` | Produced by MCP agents, which currently reject any task carrying attachments (image support pending MCP SDK). API agents instead run the task without the unsupported part. |
+| `missing_attachment` | The attachment file referenced by the task could not be found in the task files directories. Fails before the agent runs, for both API and MCP agents. |
 | `custom_verificator_error` | The task's custom verification function raised an exception. |
 | `task_error` | An infrastructure exception escaped a lifecycle stage outside the agent run itself (setup, seed, verification, or teardown). These stages retry transient failures first; the reason records the last error (e.g. `task_error: ReadTimeout`). |
 | `verify_infra_error` | Verification failed on a transient infrastructure error after retries were exhausted — the task could not be graded, so it is excluded from scores rather than marked incorrect. |

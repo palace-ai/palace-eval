@@ -37,7 +37,7 @@ Choose Agentic when:
 Agentic evaluation requires additional setup:
 
 - **Docker 24+** — installed and running
-- **Vivarium SDK** — `pip install vivarium-ai`
+- **Vivarium SDK** — pending release: `pip install vivarium-ai` (not yet published to PyPI)
 
 ### Start Vivarium
 
@@ -142,7 +142,7 @@ Tasks specify which environment to use via the `"env"` field:
     "id": "my-org/MyAgenticBenchmark",
     "format_version": "1.0",
     "task_type": "Agentic",
-    "category": "Agentic",
+    "category": "Skills",
     "subcategory": "Tool Use"
 }
 ```
@@ -176,44 +176,84 @@ Each task specifies:
 Sets up the environment before the agent runs:
 
 ```python
-def seed(container, args: dict) -> None:
+from collections.abc import Awaitable
+
+
+def seed(args: dict | None, env) -> None | Awaitable[None]:
     """Seed the environment for a task.
-    
+
     Args:
-        container: Vivarium container with exec/read/write methods
-        args: The task's seed_args from tasks.json
+        args: The task's seed_args from tasks.json (can be None)
+        env: Vivarium environment with async exec/read/write methods
     """
     # Example: create initial files, populate databases, etc.
-    if "initial_file" in args:
-        container.write("/workspace/input.txt", args["initial_file"])
+    if args and "initial_file" in args:
+        return env.write("/workspace/input.txt", args["initial_file"].encode())
 ```
+
+`seed` may be synchronous or `async`; the runner passes the environment
+positionally as `seed(seed_args, env)` and awaits the result if it is a
+coroutine.
 
 ### verify.py
 
 Checks correctness after the agent finishes:
 
 ```python
-def verify(expected: dict, answer: str, container) -> bool | dict:
+async def verify(expected: dict, answer: str, env) -> bool | dict:
     """Verify the task outcome.
-    
+
     Args:
         expected: The task's expected_outcome from tasks.json
         answer: The agent's final response
-        container: Vivarium container to inspect final state
-        
+        env: Vivarium environment to inspect final state
+
     Returns:
         bool: True if correct, False otherwise
         dict: {"is_correct": bool, "reasoning": str, "metrics": dict}
     """
     file_path = expected.get("file_path")
     expected_content = expected.get("expected_content")
-    
+
     try:
-        actual = container.read(file_path)
+        actual = await env.read(file_path)
         return actual.strip() == expected_content.strip()
     except Exception as e:
         return {"is_correct": False, "reasoning": f"File not found: {e}"}
 ```
+
+#### LLM Judge in verify
+
+A verify function that needs semantic assessment of free-form content (e.g.
+security-scenario answers) declares a `judge` keyword in its signature and
+receives a `VerifyJudge` handle — a minimal interface exposing exactly one
+capability, `judge()`:
+
+```python
+async def verify(expected: dict, answer: str, container, judge=None) -> dict:
+    result, stats = await judge.judge(
+        f"Assess this answer against the criterion.\nANSWER: {answer}",
+        output_keywords=["reasoning", "judgement"],
+    )
+    return {
+        "is_correct": result["judgement"] == "Correct",
+        "reasoning": result["reasoning"],
+        "metrics": {"judge": stats},  # token/timing accounting
+    }
+```
+
+The judge is built by PALACE from the same configuration QA/Criteria
+Evaluation use (`judge_model`/`judge_url` config or `JUDGE_MODEL`/
+`JUDGE_API_URL` env vars). Its construction happens before the
+infrastructure-error classification boundary, so a misconfigured judge
+aborts the run (`JudgeConfigurationError`) instead of grading the model
+incorrect. Tasklists are preflight-checked before dispatch: judge usage
+fails fast when the judge model is not configured.
+
+The verify signature is the single contract: naming a `judge` parameter (or
+accepting `**kwargs`) is the opt-in, detected statically when verify.py is
+imported at load time. Tasklists whose verify functions take three
+arguments are called exactly as before.
 
 ## Verification Return Values
 
@@ -225,10 +265,17 @@ def verify(expected: dict, answer: str, container) -> bool | dict:
 | `float` (0.0–1.0) | Partial credit; ≥1.0 is correct |
 | `dict` | Full control: `is_correct`, `reasoning`, `metrics` |
 
+`verify` may be a plain function or a coroutine function; the runner calls
+it as `verify(expected_outcome, answer, env)` and awaits the result if it is
+awaitable. The environment's `exec`/`read`/`write` methods are always
+`async` — use `await` (i.e. `await env.exec(cmd)` returns `(exit_code,
+output)`, `await env.read(path)` returns the file content,
+`await env.write(path, content)` writes bytes).
+
 ### Infrastructure Errors vs Incorrect Answers
 
-Exceptions raised while `verify.py` inspects the container (via
-`container.exec`/`read`/`write`) are classified automatically:
+Exceptions raised while `verify.py` inspects the environment (via
+`env.exec`/`read`/`write`) are classified automatically:
 
 - **Infrastructure failures** — HTTP 5xx (e.g. 504 gateway timeout from the
   orchestrator), connection errors, read timeouts, and task-budget timeouts —
@@ -256,11 +303,36 @@ Timeout outcomes are excluded from the accuracy denominator. If long-running
 tasks routinely hit the 3 h agent timeout, consider whether the tasklist's
 instances are oversized for the model rather than raising the budget.
 
+### VERIFY_PATHS
+
+When running with `--untrusted-agent`, the environment is destroyed and
+recreated before verification, so the verifier only has access to paths
+explicitly declared as agent deliverables. Declare them at the top of
+`environment/verify.py` (or a per-environment `environment/<env>/verify.py`):
+
+```python
+VERIFY_PATHS = ["/workspace/answer.json", "/workspace/results"]
+```
+
+Only these paths are downloaded from the agent environment and made available
+to the verification step. The default is `["/workspace"]`. If none of the
+declared paths can be downloaded from the agent environment, the task fails
+with a deliverable error and is recorded as an infrastructure failure
+(excluded from the accuracy denominator). Correctness of `--untrusted-agent`
+runs therefore depends on `verify.py` declaring every path it inspects.
+
 ### Example: Partial Credit
 
 ```python
-def verify(expected: dict, answer: str, container) -> dict:
-    tests_passed = run_test_suite(container)
+import re
+
+
+async def verify(expected: dict, answer: str, env) -> dict:
+    exit_code, output = await env.exec("cd /workspace && pytest --tb=short -q")
+    # pytest -q prints progress dots, not per-test PASSED lines; the count is
+    # only in the summary line ("5 passed, 1 failed in 0.12s").
+    m = re.search(r"(\d+) passed", output)
+    tests_passed = int(m.group(1)) if m else 0
     total_tests = expected["total_tests"]
     score = tests_passed / total_tests
 
@@ -278,9 +350,10 @@ Agentic evaluation tracks additional metrics:
 | Metric | Description |
 |--------|-------------|
 | `accuracy` | Fraction of tasks passed |
-| `avg_steps` | Average ReAct loop iterations |
-| `avg_tool_calls` | Average tool invocations per task |
-| `avg_duration_seconds` | Average wall-clock time per task |
+| `avg_steps` | Average ReAct loop iterations per task — present only if the tasklist's verify function returns `steps` in its metrics dict |
+| `avg_tool_calls` | Average tool invocations per task — present only if the tasklist's verify function returns `tool_calls` in its metrics dict |
+
+The `avg_*` keys are emitted by `AgenticTask.aggregate()` from the metrics dict returned by the tasklist's verify function, so they appear under `metrics.task_type` in the result JSON only when the verify function reports those keys; otherwise `metrics.task_type` contains only `accuracy`. (A verify function that reports `duration_seconds` yields `avg_duration_seconds`.) The bundled verify template returns a dict without `metrics` (no `metrics` dict), so in practice `metrics.task_type` contains just `accuracy` for tasklists built from the template. `metrics.agent` stays empty unless the agent reports `n_steps`/`n_toolcalls` execution stats.
 
 ## Running Agentic Evaluations
 
@@ -305,19 +378,19 @@ PALACE supports several agentic benchmarks:
 | SWE-bench | Real GitHub issue resolution in Python repositories |
 | CyBench | Capture-the-flag security challenges |
 
-These require downloading via conversion scripts — see their documentation in `palace-eval/src/palace/data_utils/`.
+These are not available via `palace download` — the conversion scripts that generated them were removed from the repository. They are distributed through the [JRC AI HuggingFace organisation](https://huggingface.co/jrc-ai); if a tasklist is not yet available for download, ask the maintainers for access.
 
 ## Common Patterns
 
 ### Database Verification
 
 ```python
-def verify(expected: dict, answer: str, container) -> dict:
+async def verify(expected: dict, answer: str, env) -> dict:
     # Query final database state
-    result = container.exec("sqlite3 /data/app.db 'SELECT * FROM orders'")
+    exit_code, output = await env.exec("sqlite3 /data/app.db 'SELECT * FROM orders'")
 
     # Parse and compare
-    rows = parse_sqlite_output(result.stdout)
+    rows = parse_sqlite_output(output)
     expected_rows = expected["expected_orders"]
 
     return {
@@ -329,12 +402,12 @@ def verify(expected: dict, answer: str, container) -> dict:
 ### File Diff Verification
 
 ```python
-def verify(expected: dict, answer: str, container) -> dict:
+async def verify(expected: dict, answer: str, env) -> dict:
     # Read generated file
-    actual = container.read(expected["output_file"])
+    actual = await env.read(expected["output_file"])
 
     # Compare against reference (from verify_files/)
-    reference = container.read(f"/verify_files/{expected['reference_file']}")
+    reference = await env.read(f"/verify_files/{expected['reference_file']}")
 
     # Use diff for comparison
     import difflib
@@ -347,17 +420,17 @@ def verify(expected: dict, answer: str, container) -> dict:
 ### Test Suite Verification
 
 ```python
-def verify(expected: dict, answer: str, container) -> dict:
-    # Run pytest in container
-    result = container.exec("cd /workspace && pytest --tb=short")
+async def verify(expected: dict, answer: str, env) -> dict:
+    # Run pytest in the environment
+    exit_code, output = await env.exec("cd /workspace && pytest --tb=short")
 
     # Parse test results
-    passed = "passed" in result.stdout and "failed" not in result.stdout
+    passed = "passed" in output and "failed" not in output
 
     return {
         "is_correct": passed,
-        "reasoning": result.stdout[-500:],  # Last 500 chars of output
-        "metrics": {"exit_code": result.returncode},
+        "reasoning": output[-500:],  # Last 500 chars of output
+        "metrics": {"exit_code": exit_code},
     }
 ```
 

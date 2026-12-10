@@ -90,18 +90,20 @@ Evaluating (run 1/1)
 📜 on tasklist SimpleQA
 ⚖️  judge gpt-4o
 
-[1/10] SimpleQA_0 ✓
-[2/10] SimpleQA_1 ✓
-[3/10] SimpleQA_2 ✗
+[1/10] SimpleQA_0: ✓ (2.1s)
+[2/10] SimpleQA_1: ✓ (1.8s)
+[3/10] SimpleQA_2: ✗ (2.4s)
 ...
 
-╭─ Evaluation Report ──────────────────────────────────╮
-│  🤖 gpt-4o:                                          │
-│  on 📜 SimpleQA                                      │
-│                                                      │
-│  8 / 10 (80%) tasks completed successfully.          │
-│  Total time: 45.2s                                   │
-╰──────────────────────────────────────────────────────╯
+╭─ Evaluation Report ──────────────────────────╮
+│                                              │
+│  🤖 gpt-4o on 📜 SimpleQA                    │
+│                                              │
+│  📊 8 correct, 2 incorrect (80% accuracy)    │
+│  ⏱️  Time: 45.2s compute, 45.2s wall          │
+│  🔢 Tokens: N/A (not supported by endpoint)  │
+│                                              │
+╰──────────────────────────────────────────────╯
 ```
 
 ## Step 4: View Results
@@ -136,13 +138,15 @@ Each evaluation run produces a JSON object with:
         "evaluated_count": 10,
         "correct_count": 8,
         "skipped_count": 0,
+        "error_count": 0,
+        "unsupported_count": 0,
         "accuracy": 0.8,
         "task_type": {},
         "agent": {},
         "operational": {
             "reasoning_status": "none",
             "timing": {"total_seconds": 44.8, "wall_seconds": 45.2},
-            "tokens": {"input_tokens": 4210, "output_tokens": 1015, "total_tokens": 5225},
+            "tokens": {"input_tokens": null, "output_tokens": null, "total_tokens": null},
             "attempts": {"total": 10, "max": 1}
         }
     },

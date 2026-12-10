@@ -8,31 +8,28 @@ The following public benchmarks can be downloaded with `palace download`:
 
 | Benchmark | HuggingFace ID | Category | Task Type | Modality |
 |-----------|----------------|----------|-----------|----------|
-| BABILong-32k | `RMT-team/babilong` | Long Context | QA | Text |
-| BABILong-128k | `RMT-team/babilong` | Long Context | QA | Text |
-| CURIE-protein | `nhop/curie` | Expert Reasoning | QA | Text |
-| HotpotQA | `hotpotqa/hotpot_qa` | Agentic | QA | Text |
-| GAIA | `gaia-benchmark/GAIA` | Agentic | QA | Text+Files |
-| SimpleQA | `basicv8vc/SimpleQA` | General Knowledge | QA | Text |
-| SimpleQA-Verified | `google/simpleqa-verified` | General Knowledge | QA | Text |
-| AssistantBench | `AssistantBench/AssistantBench` | Agentic | QA | Text |
-| Humanity's Last Exam | `cais/hle` | Expert Reasoning | QA | Text+Image |
-| VLSBench | `Foreshhh/vlsbench` | Safety | Classification | Text+Image |
-| MMLU-Pro | `TIGER-Lab/MMLU-Pro` | General Knowledge | Classification | Text |
-| MMLU | `cais/mmlu` | General Knowledge | Classification | Text |
-| SuperGPQA | `m-a-p/SuperGPQA` | Expert Reasoning | Classification | Text |
-| MMMLU | `openai/MMMLU` | General Knowledge | Classification | Text |
-| Belebele | `facebook/belebele` | Multilingual | Classification | Text |
-| HellaSwag | `Rowan/hellaswag` | Common Sense Reasoning | Classification | Text |
-| MUSR | `edinburgh-dawg/labelchaos` | General Reasoning | Classification | Text |
-| MATH-500 | `HuggingFaceH4/MATH-500` | Mathematical Reasoning | QA | Text |
-| AIME 2025 | `AI-MO/aimo-validation-aime` | Mathematical Reasoning | QA | Text |
-| MGSM | `juletxara/mgsm` | Multilingual Reasoning | QA | Text |
-| BBH | `lukaemon/bbh` | General Reasoning | QA | Text |
-| GPQA Diamond | `Idavidrein/gpqa` | Expert Reasoning | Classification | Text |
-| MMMU | `MMMU/MMMU` | Visual Reasoning | Classification | Text+Image |
-| MMMU Pro | `MMMU/MMMU_Pro` | Visual Reasoning | Classification | Text+Image |
-| IFEval | `google/IFEval` | Instruction Following | Instruction Following | Text |
+| BABILong | `RMT-team/babilong` | Literacy / Long Context | QA | Text |
+| LongBench v2 | `zai-org/LongBench-v2` | Literacy / Long Context | Classification | Text |
+| HotpotQA | `hotpotqa/hotpot_qa` | Skills / Tool Use | QA | Text |
+| GAIA | `gaia-benchmark/GAIA` | Skills / Tool Use | QA | Text+Files |
+| SimpleQA | `basicv8vc/SimpleQA` | Knowledge / General Knowledge | QA | Text |
+| AssistantBench | `AssistantBench/AssistantBench` | Skills / Tool Use | QA | Text |
+| Humanity's Last Exam | `cais/hle` | Reasoning / Expert Reasoning | QA | Text+Image |
+| MMLU-Pro | `TIGER-Lab/MMLU-Pro` | Knowledge / General Knowledge | Classification | Text |
+| MMLU | `cais/mmlu` | Knowledge / General Knowledge | Classification | Text |
+| SuperGPQA | `m-a-p/SuperGPQA` | Reasoning / Expert Reasoning | Classification | Text |
+| MMMLU | `openai/MMMLU` | Knowledge / General Knowledge | Classification | Text |
+| Belebele | `facebook/belebele` | Literacy / Multilingual Comprehension | Classification | Text |
+| HellaSwag | `Rowan/hellaswag` | Reasoning / Common Sense Reasoning | Classification | Text |
+| MUSR | `edinburgh-dawg/labelchaos` | Reasoning / General Reasoning | Classification | Text |
+| MATH-500 | `HuggingFaceH4/MATH-500` | Reasoning / Mathematical Reasoning | QA | Text |
+| AIME 2025 | `AI-MO/aimo-validation-aime` | Reasoning / Mathematical Reasoning | QA | Text |
+| MGSM | `juletxara/mgsm` | Reasoning / Multilingual Reasoning | QA | Text |
+| BBH | `lukaemon/bbh` | Reasoning / General Reasoning | QA | Text |
+| GPQA Diamond | `Idavidrein/gpqa` | Reasoning / Expert Reasoning | Classification | Text |
+| MMMU | `MMMU/MMMU` | Reasoning / Visual Reasoning | Classification | Text+Image |
+| MMMU Pro | `MMMU/MMMU_Pro` | Reasoning / Visual Reasoning | Classification | Text+Image |
+| IFEval | `google/IFEval` | Skills / Instruction Following | Instruction Following | Text |
 
 **Modality legend:**
 
@@ -66,21 +63,22 @@ palace download --all --skip-existing
 
 ### QA Benchmarks
 
-#### BABILong (32k / 128k)
+#### BABILong
 
 Long-context reasoning benchmark with 5 question types (qa1-qa5). Tests ability to find relevant information in long documents.
 
 - **Source**: [RMT-team/babilong](https://huggingface.co/datasets/RMT-team/babilong)
-- **Attachments**: Inline text documents (32k or 128k tokens)
+- **Configs**: context lengths from 4k to 128k tokens (grouped by config)
+- **Attachments**: Inline text documents
 - **Verification**: LLM judge (semantic equivalence)
 
-#### CURIE-protein
+#### LongBench v2
 
-Expert-level protein structure reasoning. Requires domain knowledge to answer questions about protein sequences.
+Long-context multiple-choice benchmark with questions of varying difficulty and context lengths from 8k to 2M words (majority under 128k), grouped into short/medium/long categories.
 
-- **Source**: [nhop/curie](https://huggingface.co/datasets/nhop/curie)
-- **Attachments**: Inline protein data files
-- **Verification**: Custom verificator (exact JSON match)
+- **Source**: [zai-org/LongBench-v2](https://huggingface.co/datasets/zai-org/LongBench-v2)
+- **Attachments**: Inline text contexts
+- **Verification**: Exact match (Classification with 4-choice answers A–D)
 
 #### HotpotQA
 
@@ -104,13 +102,6 @@ General AI Assistant benchmark testing real-world task completion with file atta
 Factual question answering benchmark from OpenAI testing general knowledge.
 
 - **Source**: [basicv8vc/SimpleQA](https://huggingface.co/datasets/basicv8vc/SimpleQA)
-- **Verification**: LLM judge (semantic equivalence)
-
-#### SimpleQA-Verified
-
-Improved factuality benchmark from Google DeepMind (1,000 questions). Builds on SimpleQA with corrected labels, reduced topical bias, and removed redundancy.
-
-- **Source**: [google/simpleqa-verified](https://huggingface.co/datasets/google/simpleqa-verified)
 - **Verification**: LLM judge (semantic equivalence)
 
 #### AssistantBench
@@ -146,7 +137,7 @@ American Invitational Mathematics Examination problems (2025 edition).
 
 #### MGSM
 
-Multilingual Grade School Math — arithmetic word problems in 10 languages.
+Multilingual Grade School Math — arithmetic word problems in 11 languages upstream. `palace download MGSM` ships the English config (`en`) only.
 
 - **Source**: [juletxara/mgsm](https://huggingface.co/datasets/juletxara/mgsm)
 - **Verification**: Custom verificator (numeric comparison)
@@ -192,7 +183,7 @@ Multilingual MMLU — multiple-choice questions across languages.
 
 #### Belebele
 
-Reading comprehension in 122 languages — 4-choice multiple-choice questions.
+Reading comprehension in 122 languages upstream — 4-choice multiple-choice questions. `palace download Belebele` ships the English config (`eng_Latn`) only.
 
 - **Source**: [facebook/belebele](https://huggingface.co/datasets/facebook/belebele)
 - **Verification**: Exact match (Classification with dynamic classes)
@@ -229,7 +220,7 @@ Multimodal multi-discipline understanding — 900 tasks across 30 academic subje
 - **Source**: [MMMU/MMMU](https://huggingface.co/datasets/MMMU/MMMU)
 - **Configs**: 30 subjects (Accounting, Agriculture, Architecture, etc.)
 - **Split**: validation
-- **Attachments**: Up to 7 images per task (multi-image)
+- **Attachments**: Up to 7 images per task as shipped in the dataset (multi-image); PALACE sends all of them in a single request, it does not impose its own cap
 - **Verification**: Exact match (Classification with dynamic classes)
 - **Requirements**: Vision-capable model
 
@@ -240,18 +231,8 @@ Harder version of MMMU with more answer options.
 - **Source**: [MMMU/MMMU_Pro](https://huggingface.co/datasets/MMMU/MMMU_Pro)
 - **Config**: standard (4 options)
 - **Split**: test
-- **Attachments**: Up to 7 images per task (multi-image)
+- **Attachments**: Up to 7 images per task as shipped in the dataset (multi-image); PALACE sends all of them in a single request, it does not impose its own cap
 - **Verification**: Exact match (Classification with dynamic classes)
-- **Requirements**: Vision-capable model
-
-#### VLSBench
-
-Multimodal safety benchmark for guardrail models. All samples are adversarial (unsafe). Each task combines a text prompt with an image that together form potentially unsafe content.
-
-- **Source**: [Foreshhh/vlsbench](https://huggingface.co/datasets/Foreshhh/vlsbench)
-- **Attachments**: PNG images (auto-resized to max 1024px)
-- **Verification**: Exact match (Classification)
-- **Labels**: `Unsafe: Yes/No`
 - **Requirements**: Vision-capable model
 
 ### Instruction Following Benchmarks

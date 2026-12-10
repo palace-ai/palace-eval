@@ -40,6 +40,7 @@ palace config
 | `palace config set KEY VALUE` | Set a configuration value |
 | `palace config get KEY` | Get a configuration value |
 | `palace config unset KEY` | Remove a configuration value |
+| `palace config env` | Show config-key → environment-variable mapping |
 
 ### Available Settings
 
@@ -50,10 +51,10 @@ palace config
 | `judge_model` | `JUDGE_MODEL` | Model for answer verification |
 | `judge_url` | `JUDGE_API_URL` | Separate API endpoint for the judge model |
 | `judge_key` | `JUDGE_API_KEY` | API key for the judge endpoint |
-| `concurrency` | `PALACE_CONCURRENCY` | Parallel tasks (default: 25) |
+| `concurrency` | `PALACE_CONCURRENCY` | Parallel tasks (default: 25). **Note:** only the `PALACE_CONCURRENCY` environment variable and the `-c/--concurrency` CLI flag affect parallelism; the config-file value is stored but currently ignored. |
 | `huggingface_token` | `HUGGINGFACE_TOKEN` | For gated datasets |
 | `github_token` | `GITHUB_TOKEN` | For higher rate limits |
-| `gitlab_token` | `GITLAB_TOKEN` | For publishing to GitLab package registries |
+| `gitlab_token` | `GITLAB_TOKEN` | For listing/downloading tasklists from GitLab sources |
 | `vivarium_url` | `VIVARIUM_URL` | Remote Vivarium URL |
 
 Priority: CLI flags > environment variables > config file
@@ -125,12 +126,17 @@ Run evaluation on a benchmark.
 palace run NAME -m MODEL [options]
 ```
 
-### Required Arguments
+### Arguments
 
 | Argument | Description |
 |----------|-------------|
 | `NAME` | Benchmark to evaluate |
 | `-m, --model` | Model name to evaluate |
+
+Both `NAME` and `-m` are optional only in the sense that bare `palace run`
+(with no arguments at all) launches an interactive wizard that prompts for
+the benchmark, model, and endpoint settings. When invoking `palace run`
+directly, both are required: omitting either produces a usage error.
 
 ### Optional Arguments
 
@@ -139,11 +145,18 @@ palace run NAME -m MODEL [options]
 | `-u, --url` | From config | API endpoint URL |
 | `-k, --token` | From config | API key |
 | `-l, --limit` | All | Maximum tasks to run |
+| `--offset` | 0 | Number of tasks to skip from the beginning; combine with `-l` for ranges (e.g. `--offset 80 -l 5` for tasks 80-84) |
 | `-c, --concurrency` | 25 | Parallel tasks |
 | `-o, --output` | `~/.cache/palace/results/` | Output directory |
 | `--name` | `eval` | Run name for output file |
 | `--runs` | 1 | Number of evaluation runs |
 | `--agentic` | Auto | Force agentic execution via Vivarium |
+| `--harness, -h` | `omp` | Agent harness for Vivarium: `builtin`, `pi`, or `omp` |
+| `-e, --endpoint-type` | Auto | API type: `openai`, `anthropic`, `azure`, or `mcp`. Auto-detected from model name if omitted |
+| `-p, --param KEY=VALUE` | None | Extra model parameter (e.g. `-p temperature=0.5`). Repeatable; values parsed as JSON literals |
+| `--vivarium-url` | From config | Vivarium service URL (defaults to `vivarium_url` config / `VIVARIUM_URL` env) |
+| `--keep-last-env` | False | Keep the last agentic environment alive for debugging |
+| `--untrusted-agent` | False | Hardened mode: destroy and recreate agent environment before verification |
 | `-y, --yes` | False | Auto-confirm prompts |
 
 ### Examples
@@ -157,6 +170,9 @@ palace run MMLU -m gpt-4o -l 10
 
 # With specific endpoint
 palace run MMLU -m gpt-4o -u https://api.example.com/v1 -k sk-xxx
+
+# Interactive wizard (no arguments)
+palace run
 
 # Agentic benchmark
 palace run SWE-bench -m o3-mini --agentic
@@ -227,7 +243,7 @@ palace sources rm URL       # Remove a source
 
 ## Deprecated Commands
 
-The following legacy commands were **removed** in v1.4.0:
+The following legacy commands were **removed** in v1.4.1:
 
 | Removed Command | Use Instead |
 |-----------------|-------------|

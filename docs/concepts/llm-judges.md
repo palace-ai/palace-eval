@@ -34,7 +34,7 @@ For Criteria Evaluation, the judge receives:
 The judge then:
 
 1. For each criterion, decides which report is better
-2. Assigns a score (-5 to +5) indicating the gap
+2. Assigns a gap score (0 to 5) indicating the quality difference
 3. Provides reasoning for each decision
 
 ## Judge Prompts
@@ -92,6 +92,18 @@ The judge evaluates each criterion by comparing the two reports and deciding whi
 ### Default Judge
 
 PALACE uses the same API endpoint for judging as for the model being evaluated, but with a separate model specified via `JUDGE_MODEL`. The judge model must be set explicitly — there is no default.
+
+### Judge in Agentic verify
+
+Agentic tasklists can also call the judge from inside their `verify.py` by
+declaring a `judge` keyword in the verify signature. The signature is the
+only contract — PALACE builds the judge from the configuration below and
+passes a `VerifyJudge` handle (a minimal interface exposing only
+`judge()`) as `verify(expected_outcome, answer, env, judge=...)`. The token
+and timing stats returned by `judge.judge()` are aggregated into the run's
+judge metrics when the verify result includes them as `metrics["judge"]`.
+Judge usage is validated at preflight — a tasklist whose verify signature
+declares it fails before dispatch when the judge model is not configured.
 
 ### Judge Configuration
 
@@ -202,7 +214,7 @@ Criteria Evaluation runs comparisons twice:
 1. First run: Generated = A, Reference = B
 2. Second run: Generated = B, Reference = A
 
-Scores are averaged to reduce position bias (tendency to prefer A or B).
+Scores are combined as a sign-weighted sum to reduce position bias (tendency to prefer A or B): each gap is counted positively when the generated report wins that ordering and negatively otherwise.
 
 ### Batched Evaluation
 
