@@ -40,6 +40,7 @@ palace config
 | `palace config set KEY VALUE` | Set a configuration value |
 | `palace config get KEY` | Get a configuration value |
 | `palace config unset KEY` | Remove a configuration value |
+| `palace config env` | Show config-key → environment-variable mapping |
 
 ### Available Settings
 
@@ -50,7 +51,7 @@ palace config
 | `judge_model` | `JUDGE_MODEL` | Model for answer verification |
 | `judge_url` | `JUDGE_API_URL` | Separate API endpoint for the judge model |
 | `judge_key` | `JUDGE_API_KEY` | API key for the judge endpoint |
-| `concurrency` | `PALACE_CONCURRENCY` | Parallel tasks (default: 25) |
+| `concurrency` | `PALACE_CONCURRENCY` | Parallel tasks (default: 25). **Note:** only the `PALACE_CONCURRENCY` environment variable and the `-c/--concurrency` CLI flag affect parallelism; the config-file value is stored but currently ignored. |
 | `huggingface_token` | `HUGGINGFACE_TOKEN` | For gated datasets |
 | `github_token` | `GITHUB_TOKEN` | For higher rate limits |
 | `gitlab_token` | `GITLAB_TOKEN` | For listing/downloading tasklists from GitLab sources |
