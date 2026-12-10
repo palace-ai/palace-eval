@@ -107,19 +107,23 @@ Only these paths are downloaded from the agent environment and made available to
 ### Signature (MUST be async)
 
 ```python
-async def verify(expected_outcome, agent_answer, ctx):
+async def verify(expected_outcome, agent_answer, ctx, judge=None):
     """Verify agent's work.
     
     Args:
         expected_outcome: dict from task's "expected_outcome" field in tasks.json
         agent_answer: str — the agent's final text response (often empty for agentic tasks)
         ctx: Container object (same API as seed's container — exec/read/write)
+        judge: optional VerifyJudge handle, injected when the signature declares it.
+            Call `await judge.judge(prompt, output_keywords=[...])` for LLM-based
+            assessment (returns (parsed_dict, token_stats)).
     
     Returns:
         dict with keys:
             is_correct: bool — whether the task was completed successfully
             reasoning: str — explanation of the verdict
-            metrics: dict — optional numeric metrics (e.g., {"score": 0.75})
+            metrics: dict — optional numeric metrics (e.g., {"score": 0.75});
+                include the judge's stats as {"judge": stats} for token accounting
     """
 ```
 
@@ -134,6 +138,21 @@ return {
 ```
 
 ### Common Patterns
+
+**Declare deliverables for untrusted-agent runs:**
+
+When the tasklist is evaluated with `--untrusted-agent`, the environment is
+destroyed and recreated before verification. Declare at the top of
+`verify.py` which paths the verifier needs:
+
+```python
+VERIFY_PATHS = ["/workspace/answer.json", "/workspace/results"]
+```
+
+Only these paths are downloaded from the agent environment and made available
+to the verification step. The default is `["/workspace"]`; if none of the
+declared paths can be downloaded, the task fails with a deliverable error
+(`untrusted_swap_failed`). Declare every path your verifier inspects.
 
 **Run tests and parse results:**
 ```python
