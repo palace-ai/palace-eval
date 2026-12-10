@@ -48,6 +48,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     (`--concurrency`, `--endpoint-type`, `-p/--param`, `--harness`,
     `--vivarium-url`, `--keep-last-env`, `--untrusted-agent` added) and links
     to `docs/reference/cli.md` as the authoritative list.
+- **Agentic agent-timeout metrics**: the graceful-timeout error result
+  (`VivariumAgent.run()`) now carries the last observed run metrics
+  (steps/tool_calls/input_tokens/output_tokens/compute_seconds), matching
+  the documented "token/step metrics preserved" contract in
+  `docs/task-types/agentic.md` — previously the return was bare, so a
+  3-hour timeout discarded all per-run accounting. When the deadline has
+  already elapsed before any poll succeeds (in practice only reachable
+  before the first poll; sustained poll failures instead abort with
+  `reason="vivarium_unreachable"`), the result still has no metrics.
+- `docs/howto/debug-evaluations.md` showed `objective`/`expected` in the
+  example `detailed_report` entry without noting they require
+  `report_detail="full"`; the default-detail field set is now stated
+  alongside the example, matching `docs/reference/metrics.md`.
 
 ### Changed
 

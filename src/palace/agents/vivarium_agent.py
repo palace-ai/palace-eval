@@ -427,7 +427,20 @@ class VivariumAgent(Agent):
             prev_tc = len(data.trace)
             await asyncio.sleep(1)
         else:
-            return AgentResult(outcome="error", reason="timeout")
+            # Graceful timeout: carry the last observed run metrics into the
+            # error result so token/step accounting survives (the documented
+            # "metrics preserved" contract). data is the last successful
+            # poll, or None if every poll failed transiently.
+            timeout_metrics = None
+            if data is not None:
+                timeout_metrics = {
+                    "steps": data.metrics.steps_completed,
+                    "tool_calls": data.metrics.tool_calls_completed,
+                    "input_tokens": data.metrics.input_tokens,
+                    "output_tokens": data.metrics.output_tokens,
+                    "compute_seconds": data.metrics.elapsed_seconds,  # vivarium wall time ≈ compute time
+                }
+            return AgentResult(outcome="error", reason="timeout", metrics=timeout_metrics)
 
         # Print and log remaining trace
         for entry in data.trace[prev_tc:]:
