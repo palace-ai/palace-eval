@@ -34,6 +34,8 @@ palace run SWE-bench -m o3-mini --agentic
 
 ### All Options
 
+The table below mirrors the [CLI reference](../reference/cli.md#palace-run), which remains the authoritative list.
+
 | Option | Description | Default |
 |--------|-------------|---------|
 | `-m`, `--model` | Model name to evaluate | Required |
@@ -45,6 +47,13 @@ palace run SWE-bench -m o3-mini --agentic
 | `--runs` | Number of runs to perform | 1 |
 | `--agentic` | Run in sandboxed environment via Vivarium | Auto-detect |
 | `-y`, `--yes` | Skip confirmation prompts | False |
+| `-c`, `--concurrency` | Number of concurrent tasks | From config |
+| `-e`, `--endpoint-type` | API type: `openai`, `anthropic`, `azure`, or `mcp` | Auto-detected from model name |
+| `-p`, `--param KEY=VALUE` | Extra model parameter (repeatable; values parsed as JSON literals) | None |
+| `--harness, -h` | Agent harness for Vivarium: `builtin`, `pi`, or `omp` | `omp` |
+| `--vivarium-url` | Vivarium service URL | From config (`vivarium_url` / `VIVARIUM_URL`) |
+| `--keep-last-env` | Keep the last agentic environment alive for debugging | False |
+| `--untrusted-agent` | Hardened mode: destroy and recreate agent environment before verification | False |
 
 **Best for**: Scripted evaluations, CI/CD pipelines, batch processing.
 

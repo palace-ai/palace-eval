@@ -144,6 +144,8 @@ For benchmarks where the model runs as an agent in a sandboxed environment (SWE-
 pip install vivarium-ai
 ```
 
+> The `vivarium-ai` package is **pending publication to PyPI** — installing it today fails with "No matching distribution found". See the note below for early access while the open-source release is pending.
+
 Vivarium starts automatically when you run an agentic tasklist. Requires Docker 24+.
 
 > **Note**: Vivarium is currently pending open-source release (expected within weeks). Contact massimiliano.altieri@ec.europa.eu for early access.

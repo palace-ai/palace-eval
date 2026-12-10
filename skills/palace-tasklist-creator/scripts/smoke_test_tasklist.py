@@ -7,7 +7,7 @@ Tests the infrastructure chain WITHOUT an LLM agent:
 Usage:
   python smoke_test_tasklist.py <tasklist_path> [--task-limit N]
 
-Requires: Docker running + vivarium SDK installed (`pip install vivarium-ai`)
+Requires: Docker running + vivarium SDK (pending PyPI release: `pip install vivarium-ai`)
 """
 
 import argparse
@@ -240,7 +240,7 @@ def main():
     except ImportError as e:
         if "vivarium" in str(e):
             print("Error: vivarium SDK not installed. Install with:")
-            print("  pip install vivarium-ai")
+            print("  pip install vivarium-ai  # pending PyPI release — not yet published")
         else:
             print(f"Error: Import failed in tasklist scripts: {e}")
         sys.exit(1)

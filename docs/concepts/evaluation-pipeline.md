@@ -325,7 +325,7 @@ Each skipped task records a machine-readable `skip_reason`. The authoritative, c
 
 An agent run that **completes without emitting final text** (`answer` is `None`) is *not* an error: the run is verified with an empty answer. Answer-based task types handle this natively — Criteria Evaluation, QA, and Instruction Following short-circuit to incorrect without spending a judge call; Classification fails on the missing tags through its normal path. Environment-based (Agentic) task types verify the work performed in the execution environment (DB state, files, conversation log), so the task may still be correct. Such tasks carry `operational.final_answer: false` in their report entry for diagnostics.
 
-Skipped tasks appear in the JSONL output with `is_skipped: true` and `is_correct: false`. The run-level metrics report both `evaluated_count` (tasks with real answers) and `skipped_count` separately. Accuracy is computed as `correct_count / evaluated_count`.
+Skipped tasks appear in the JSONL output with `is_skipped: true` and `is_correct: false`. The run-level metrics report both `evaluated_count` (tasks that were graded: completed agent runs, including runs without a final answer) and `skipped_count` separately. Accuracy is computed as `correct_count / evaluated_count`.
 
 ### API Errors
 

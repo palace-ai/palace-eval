@@ -229,17 +229,17 @@ Note: Runtime configuration is in `environment/spec.json`, not `info.json`.
 
 ### environment/seed.py
 ```python
-async def seed(seed_args, container):
-    await container.write("/app/calculator.py", seed_args["bug_file_content"].encode())
-    await container.write("/app/tests/test_calc.py", seed_args["test_file_content"].encode())
-    await container.exec("pip install pytest", timeout=30)
+async def seed(seed_args, env):
+    await env.write("/app/calculator.py", seed_args["bug_file_content"].encode())
+    await env.write("/app/tests/test_calc.py", seed_args["test_file_content"].encode())
+    await env.exec("pip install pytest", timeout=30)
 ```
 
 ### environment/verify.py
 ```python
-async def verify(expected_outcome, agent_answer, ctx):
+async def verify(expected_outcome, answer, env):
     cmd = expected_outcome["test_command"]
-    exit_code, output = await ctx.exec(cmd, timeout=60)
+    exit_code, output = await env.exec(cmd, timeout=60)
 
     passed = exit_code == 0
     return {

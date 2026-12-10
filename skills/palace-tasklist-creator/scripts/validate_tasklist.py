@@ -237,10 +237,10 @@ def validate(tasklist_path: Path) -> bool:
             if not seed_path.exists():
                 warn(f"{env_path}/seed.py not found (optional but common)")
             else:
-                if not _check_async_function(seed_path, "seed"):
-                    passed = error(f"{seed_path.relative_to(tasklist_path)} must define 'async def seed(seed_args, container)'") and passed
+                if not _check_function(seed_path, "seed"):
+                    passed = error(f"{seed_path.relative_to(tasklist_path)} must define 'def seed(seed_args, env)' or 'async def seed(seed_args, env)'") and passed
                 else:
-                    ok(f"{seed_path.relative_to(tasklist_path)} has correct async signature")
+                    ok(f"{seed_path.relative_to(tasklist_path)} has correct signature")
 
             # verify.py — per-env first, fall back to shared environment/verify.py
             # (same resolution as the evaluation orchestrator)
@@ -250,27 +250,27 @@ def validate(tasklist_path: Path) -> bool:
             if not verify_path.exists():
                 passed = error(f"Agentic env '{env_name}' missing {env_path}/verify.py (and no shared environment/verify.py)") and passed
             else:
-                if not _check_async_function(verify_path, "verify"):
+                if not _check_function(verify_path, "verify"):
                     passed = (
                         error(
-                            f"{verify_path.relative_to(tasklist_path)} must define 'async def verify(expected_outcome, agent_answer, ctx)'"
+                            f"{verify_path.relative_to(tasklist_path)} must define 'def verify(expected_outcome, answer, env)' or 'async def verify(expected_outcome, answer, env)'"
                         )
                         and passed
                     )
                 else:
-                    ok(f"{verify_path.relative_to(tasklist_path)} has correct async signature")
+                    ok(f"{verify_path.relative_to(tasklist_path)} has correct signature")
 
             # Custom tools
             tools_dir = env_dir / "tools"
             if tools_dir.exists():
                 for tool_file in sorted(tools_dir.glob("*.py")):
-                    if not _check_async_function(tool_file, "execute"):
+                    if not _check_function(tool_file, "execute"):
                         passed = (
                             error(f"{env_path}/tools/{tool_file.name} must define 'async def execute(args, context)'")
                             and passed
                         )
                     else:
-                        ok(f"{env_path}/tools/{tool_file.name} has correct async signature")
+                        ok(f"{env_path}/tools/{tool_file.name} has correct signature")
 
         # Multi-env: check tasks have env field
         env_root = tasklist_path / "environment"
@@ -345,13 +345,16 @@ def validate(tasklist_path: Path) -> bool:
     return passed
 
 
-def _check_async_function(path: Path, func_name: str) -> bool:
-    """Check if a file defines an async function with the given name."""
+def _check_function(path: Path, func_name: str) -> bool:
+    """Check if a file defines a function with the given name (sync or async).
+
+    The runner accepts both: it awaits the result only if it is a coroutine.
+    """
     try:
         source = path.read_text()
         tree = ast.parse(source)
         for node in ast.walk(tree):
-            if isinstance(node, ast.AsyncFunctionDef) and node.name == func_name:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == func_name:
                 return True
     except SyntaxError:
         return False
