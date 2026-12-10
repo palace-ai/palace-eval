@@ -40,6 +40,7 @@ palace config
 | `palace config set KEY VALUE` | Set a configuration value |
 | `palace config get KEY` | Get a configuration value |
 | `palace config unset KEY` | Remove a configuration value |
+| `palace config env` | Show config-key → environment-variable mapping |
 
 ### Available Settings
 

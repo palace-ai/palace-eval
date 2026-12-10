@@ -324,6 +324,7 @@ When `is_skipped` is `true`, `skip_reason` contains one of these values:
 |-------|-------------|
 | `no_response` | The agent aborted with a convergence failure (`ConvergenceError`). No built-in agent currently raises this; the value is reserved. API timeouts after retries surface as `agent_error` instead, and Vivarium wall-clock timeouts as `timeout`. Note: an agent run that *completes* without emitting final text is not skipped — it is verified with an empty answer (see "Empty answers" below). |
 | `agent_error` | The agent raised an unexpected exception during execution. |
+| `timeout` | The Vivarium agent run exceeded its wall-clock timeout before completing. |
 | `unsupported_attachment` | Produced by MCP agents, which currently reject any task carrying attachments (image support pending MCP SDK). API agents instead run the task without the unsupported part. |
 | `missing_attachment` | The attachment file referenced by the task could not be found in the task files directories. Fails before the agent runs, for both API and MCP agents. |
 | `custom_verificator_error` | The task's custom verification function raised an exception. |

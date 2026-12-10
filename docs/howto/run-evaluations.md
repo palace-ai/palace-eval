@@ -137,7 +137,7 @@ See [Model Adapters](model-adapters.md) for the full adapter reference.
 | `on_task_complete` | callable | Callback invoked after each task with `(current, total, result)`, where `result` is the `TaskResult`, for progress tracking | None |
 | `agentic` | bool | Force agentic (`True`) or non-agentic (`False`) execution; auto-detected per tasklist when `None` | None |
 | `concurrency` | int | Number of tasks to run concurrently (`PALACE_CONCURRENCY` overrides) | None (25) |
-| `vivarium_url` | str | Vivarium service URL for agentic execution | None (`vivarium_url` config / `VIVARIUM_URL` env) |
+| `vivarium_url` | str | Vivarium service URL for agentic execution | None (`VIVARIUM_URL` env, else auto-start; config fallback is CLI-only) |
 | `judge_config` | JudgeConfig | Judge endpoint configuration (URL, key, model) for LLM-judged task types | None (built from `judge_*` config) |
 | `harness` | str | Agent harness for Vivarium: `"builtin"`, `"pi"`, or `"omp"` | None (`"omp"`) |
 | `untrusted_agent` | bool | Hardened mode: destroy and recreate the agent environment before verification | False |
