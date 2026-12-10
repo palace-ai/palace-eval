@@ -28,6 +28,11 @@ Each task in `detailed_report` includes:
 
 The `reasoning` field explains why the judge marked it incorrect.
 
+With the default `report_detail`, the entry contains only `actual`,
+`is_correct`, `outcome`, `is_skipped`, `skip_reason`, `reason`, `reasoning`,
+and `operational`; `objective`/`expected` appear only with
+`report_detail="full"`.
+
 ### QA Judge Issues
 
 **Problem**: Judge marks correct answers as incorrect.
