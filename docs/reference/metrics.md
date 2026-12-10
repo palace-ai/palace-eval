@@ -123,7 +123,6 @@ Present when evaluating Criteria Evaluation tasklists in absolute mode (e.g., He
 |-------|------|-------------|
 | `task_type.avg_normalized_score` | float | Average rubric score across all tasks (0.0 to 1.0) |
 | `task_type.per_dimension_avg.<name>` | float | Average criterion satisfaction rate per dimension |
-| `task_type.per_criteria_avg.<name>` | float | Average satisfaction rate per criterion |
 
 #### Instruction Following
 
