@@ -304,7 +304,7 @@ Each evaluated task produces:
 ```
 
 - `is_correct`: True only if ALL labels match exactly
-- `reasoning`: Shows which labels passed/failed
+- `reasoning`: Shows which labels passed/failed. The `:check_mark_button:` and `:cross_mark:` shortcodes are stored verbatim in the JSONL report and converted to the corresponding Unicode emoji (✅/❌) when rendered in the console via the `emoji` library (`emoji.emojize(..., language="alias")`), so the raw shortcodes never appear in terminal output.
 - `metrics.per_label`: Per-label breakdown with predicted/expected values
 
 For a partial match (some labels correct, others wrong):
