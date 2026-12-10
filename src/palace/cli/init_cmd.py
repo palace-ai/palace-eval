@@ -192,16 +192,16 @@ populate databases, or configure the environment.
 """
 
 
-async def seed(seed_args, container):
+async def seed(seed_args, env):
     """Seed the environment for a task.
 
     Args:
         seed_args: dict from the task's "seed_args" field in tasks.json
-        container: Container object with async exec/read/write methods
+        env: Vivarium environment with async exec/read/write methods
     """
     # Example: create initial files
     # if seed_args and "initial_content" in seed_args:
-    #     await container.write("/workspace/input.txt", seed_args["initial_content"].encode())
+    #     await env.write("/workspace/input.txt", seed_args["initial_content"].encode())
     pass
 '''
         (env_dir / "seed.py").write_text(seed_content)
@@ -214,13 +214,13 @@ state and return whether the task succeeded.
 """
 
 
-async def verify(expected_outcome, agent_answer, ctx):
+async def verify(expected_outcome, answer, env):
     """Verify the task outcome.
 
     Args:
         expected_outcome: dict from the task's "expected_outcome" field in tasks.json
-        agent_answer: str — the agent's final text response (often empty for agentic tasks)
-        ctx: Container object with async exec/read/write methods
+        answer: str — the agent's final text response (often empty for agentic tasks)
+        env: Vivarium environment with async exec/read/write methods
 
     Returns:
         dict with:
@@ -230,7 +230,7 @@ async def verify(expected_outcome, agent_answer, ctx):
     """
     # Example: check if expected file exists with correct content
     # try:
-    #     actual = await ctx.read(expected_outcome["file_path"])
+    #     actual = await env.read(expected_outcome["file_path"])
     #     if actual.strip() == expected_outcome["content"].strip():
     #         return {"is_correct": True, "reasoning": "Content matches"}
     #     return {"is_correct": False, "reasoning": "Content mismatch"}

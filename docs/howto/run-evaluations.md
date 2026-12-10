@@ -47,7 +47,7 @@ The table below mirrors the [CLI reference](../reference/cli.md#palace-run), whi
 | `--runs` | Number of runs to perform | 1 |
 | `--agentic` | Run in sandboxed environment via Vivarium | Auto-detect |
 | `-y`, `--yes` | Skip confirmation prompts | False |
-| `-c`, `--concurrency` | Number of concurrent tasks | From config |
+| `-c`, `--concurrency` | Number of concurrent tasks | `25` (`PALACE_CONCURRENCY` overrides) |
 | `-e`, `--endpoint-type` | API type: `openai`, `anthropic`, `azure`, or `mcp` | Auto-detected from model name |
 | `-p`, `--param KEY=VALUE` | Extra model parameter (repeatable; values parsed as JSON literals) | None |
 | `--harness, -h` | Agent harness for Vivarium: `builtin`, `pi`, or `omp` | `omp` |

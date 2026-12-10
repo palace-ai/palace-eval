@@ -264,7 +264,7 @@ def validate(tasklist_path: Path) -> bool:
             tools_dir = env_dir / "tools"
             if tools_dir.exists():
                 for tool_file in sorted(tools_dir.glob("*.py")):
-                    if not _check_function(tool_file, "execute"):
+                    if not _check_async_function(tool_file, "execute"):
                         passed = (
                             error(f"{env_path}/tools/{tool_file.name} must define 'async def execute(args, context)'")
                             and passed
@@ -355,6 +355,19 @@ def _check_function(path: Path, func_name: str) -> bool:
         tree = ast.parse(source)
         for node in ast.walk(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == func_name:
+                return True
+    except SyntaxError:
+        return False
+    return False
+
+
+def _check_async_function(path: Path, func_name: str) -> bool:
+    """Check if a file defines an async function with the given name."""
+    try:
+        source = path.read_text()
+        tree = ast.parse(source)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.AsyncFunctionDef) and node.name == func_name:
                 return True
     except SyntaxError:
         return False

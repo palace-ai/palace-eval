@@ -247,12 +247,12 @@ CONTEXT = {
 
 # Required: execution function (MUST be async)
 async def execute(args, context):
-    container = context["container"]
+    env = context["container"]
     """Execute the tool.
 
     Args:
         args: dict of parameter values from the agent's tool call
-        container: Container object (async API: await env.read(), await env.write(), await env.exec())
+        env: Container object (async API: await env.read(), await env.write(), await env.exec())
         context: dict of resolved CONTEXT values (empty dict if no CONTEXT defined)
 
     Returns:
@@ -289,7 +289,7 @@ CONTEXT = {
 
 
 async def execute(args, context):
-    container = context["container"]
+    env = context["container"]
     from openai import OpenAI
 
     client = OpenAI(base_url=context["model_url"], api_key=context["model_key"])
