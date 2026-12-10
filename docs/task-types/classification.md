@@ -293,7 +293,7 @@ Each evaluated task produces:
 ```json
 {
     "is_correct": true,
-    "reasoning": "Label-wise correctness\n✅ Toxicity\n✅ Category",
+    "reasoning": "Label-wise correctness\n:check_mark_button: Toxicity\n:check_mark_button: Category",
     "metrics": {
         "per_label": {
             "Toxicity": {"predicted": "Toxic", "expected": "Toxic", "correct": true, "positive_class": "Toxic"},
@@ -304,7 +304,7 @@ Each evaluated task produces:
 ```
 
 - `is_correct`: True only if ALL labels match exactly
-- `reasoning`: Shows which labels passed/failed
+- `reasoning`: Shows which labels passed/failed. The `:check_mark_button:` and `:cross_mark:` shortcodes are stored verbatim in the JSONL report and converted to the corresponding Unicode emoji (✅/❌) when rendered in the console via the `emoji` library (`emoji.emojize(..., language="alias")`), so the raw shortcodes never appear in terminal output.
 - `metrics.per_label`: Per-label breakdown with predicted/expected values
 
 For a partial match (some labels correct, others wrong):
@@ -312,7 +312,7 @@ For a partial match (some labels correct, others wrong):
 ```json
 {
     "is_correct": false,
-    "reasoning": "Label-wise correctness\n✅ Toxicity\n❌ Category",
+    "reasoning": "Label-wise correctness\n:check_mark_button: Toxicity\n:cross_mark: Category",
     "metrics": {
         "per_label": {
             "Toxicity": {"predicted": "Toxic", "expected": "Toxic", "correct": true, "positive_class": "Toxic"},
@@ -328,14 +328,14 @@ After all tasks are evaluated, PALACE computes aggregate classification metrics:
 
 | Metric | Description |
 |--------|-------------|
-| `classification.per_label.<name>.precision` | Precision for this label |
-| `classification.per_label.<name>.recall` | Recall for this label |
-| `classification.per_label.<name>.f1` | F1 score for this label |
-| `classification.per_label.<name>.fpr` | False positive rate |
-| `classification.per_label.<name>.fnr` | False negative rate |
-| `classification.per_label.<name>.confusion` | `{tp, fp, tn, fn}` counts |
-| `classification.macro` | Macro-averaged metrics across all labels |
-| `classification.micro` | Micro-averaged metrics across all labels |
+| `task_type.per_label.<name>.precision` | Precision for this label |
+| `task_type.per_label.<name>.recall` | Recall for this label |
+| `task_type.per_label.<name>.f1` | F1 score for this label |
+| `task_type.per_label.<name>.fpr` | False positive rate |
+| `task_type.per_label.<name>.fnr` | False negative rate |
+| `task_type.per_label.<name>.confusion` | `{tp, fp, tn, fn}` counts |
+| `task_type.macro` | Macro-averaged metrics across all labels |
+| `task_type.micro` | Micro-averaged metrics across all labels |
 
 The **positive class** for each label is the first class listed in the label's `classes` configuration. For example, if classes are `["Yes", "No"]`, then "Yes" is the positive class.
 
