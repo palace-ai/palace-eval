@@ -177,7 +177,7 @@ The model must follow specific format/content constraints. Verification is progr
 ]
 ```
 
-**How verification works**: Each constraint is checked programmatically. A task passes only if ALL constraints are satisfied.
+**How verification works**: Each constraint is checked programmatically. A task passes if at least 50 % of constraints are satisfied (score ≥ 0.5).
 
 ---
 

@@ -125,12 +125,17 @@ Run evaluation on a benchmark.
 palace run NAME -m MODEL [options]
 ```
 
-### Required Arguments
+### Arguments
 
 | Argument | Description |
 |----------|-------------|
 | `NAME` | Benchmark to evaluate |
 | `-m, --model` | Model name to evaluate |
+
+Both `NAME` and `-m` are optional only in the sense that bare `palace run`
+(with no arguments at all) launches an interactive wizard that prompts for
+the benchmark, model, and endpoint settings. When invoking `palace run`
+directly, both are required: omitting either produces a usage error.
 
 ### Optional Arguments
 
@@ -163,6 +168,9 @@ palace run MMLU -m gpt-4o -l 10
 
 # With specific endpoint
 palace run MMLU -m gpt-4o -u https://api.example.com/v1 -k sk-xxx
+
+# Interactive wizard (no arguments)
+palace run
 
 # Agentic benchmark
 palace run SWE-bench -m o3-mini --agentic

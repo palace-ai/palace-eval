@@ -190,8 +190,17 @@ The output contains a `detailed_report` with each task's result (keyed by task I
         "evaluated_count": 5,
         "correct_count": 5,
         "skipped_count": 0,
+        "error_count": 0,
+        "unsupported_count": 0,
+        "accuracy": 1.0,
         "task_type": {},
-        "agent": {}
+        "agent": {},
+        "operational": {
+            "reasoning_status": "none",
+            "timing": {"total_seconds": 5.8, "wall_seconds": 5.8},
+            "tokens": {"input_tokens": null, "output_tokens": null, "total_tokens": null},
+            "attempts": {"total": 5, "max": 1}
+        }
     },
     "detailed_report": {
         "capitals_001": {

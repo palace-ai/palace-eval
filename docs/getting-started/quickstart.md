@@ -138,13 +138,15 @@ Each evaluation run produces a JSON object with:
         "evaluated_count": 10,
         "correct_count": 8,
         "skipped_count": 0,
+        "error_count": 0,
+        "unsupported_count": 0,
         "accuracy": 0.8,
         "task_type": {},
         "agent": {},
         "operational": {
             "reasoning_status": "none",
             "timing": {"total_seconds": 44.8, "wall_seconds": 45.2},
-            "tokens": {"input_tokens": 4210, "output_tokens": 1015, "total_tokens": 5225},
+            "tokens": {"input_tokens": null, "output_tokens": null, "total_tokens": null},
             "attempts": {"total": 10, "max": 1}
         }
     },
