@@ -288,7 +288,7 @@ async def verify(expected_outcome, agent_answer, container):
 
 \sectionheader{AGENTIC --- CUSTOM TOOLS}
 
-Place one tool per file in \mono{environment/tools/}. Each file must export:
+Place one tool per file in \mono{environment/<name>/tools/} --- only the environment subdirectory is archived, so a tool at the \mono{environment/} root is missing at run time (single-env tasklists with \mono{environment/spec.json} may use \mono{environment/tools/}). Each file must export:
 
 \mono{TOOL} --- a dict with OpenAI function-calling schema: \mono{name} (tool name the agent calls), \mono{description} (shown to agent), \mono{parameters} (JSON Schema for arguments).
 
