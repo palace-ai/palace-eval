@@ -129,12 +129,20 @@ See [Model Adapters](model-adapters.md) for the full adapter reference.
 | `url` | str | API endpoint URL | Required |
 | `token` | str | API authentication token | None |
 | `name` | str | Model name | Required |
-| `tasklist` | str | Name of the benchmark | Required |
+| `tasklist` | str or list[str] | Benchmark name, or a list of benchmark names to evaluate in sequence | Required |
 | `limit` | int | Maximum tasks to run | None (all) |
 | `runs_per_configuration` | int | Number of runs | 1 |
 | `endpoint_type` | str | `"openai"`, `"anthropic"`, `"azure"`, or `"mcp"` | Auto-detected from the model name if omitted |
 | `io_adapter` | dict | I/O adapter config (see [Model Adapters](model-adapters.md)) | None |
 | `on_task_complete` | callable | Callback invoked after each task with `(current, total, result)`, where `result` is the `TaskResult`, for progress tracking | None |
+| `agentic` | bool | Force agentic (`True`) or non-agentic (`False`) execution; auto-detected per tasklist when `None` | None |
+| `concurrency` | int | Number of tasks to run concurrently (`PALACE_CONCURRENCY` overrides) | None (25) |
+| `vivarium_url` | str | Vivarium service URL for agentic execution | None (`vivarium_url` config / `VIVARIUM_URL` env) |
+| `judge_config` | JudgeConfig | Judge endpoint configuration (URL, key, model) for LLM-judged task types | None (built from `judge_*` config) |
+| `harness` | str | Agent harness for Vivarium: `"builtin"`, `"pi"`, or `"omp"` | None (`"omp"`) |
+| `untrusted_agent` | bool | Hardened mode: destroy and recreate the agent environment before verification | False |
+| `model_extra_params` | dict | Extra model parameters merged into API calls | None |
+| `report_detail` | str | Report verbosity: `"none"`, `"default"`, or `"full"` | `"default"` |
 
 !!! tip "Anthropic Models"
     For direct Anthropic API access, set `endpoint_type="anthropic"` and use `url="https://api.anthropic.com"` with your Anthropic API key.

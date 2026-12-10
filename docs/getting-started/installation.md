@@ -66,7 +66,7 @@ palace config
 | `url` | Yes | API endpoint URL (OpenAI-compatible) |
 | `key` | Yes | API key for the endpoint |
 | `judge_model` | Yes | Model to use for answer verification |
-| `concurrency` | No | Number of parallel tasks (default: 25) |
+| `concurrency` | No | Number of parallel tasks (default: 25). Only the `PALACE_CONCURRENCY` environment variable and the `-c/--concurrency` CLI flag affect parallelism; this config-file value is stored but currently ignored. |
 | `huggingface_token` | No | For gated datasets (GAIA, GPQA Diamond) |
 | `github_token` | No | For higher GitHub API rate limits |
 

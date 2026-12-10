@@ -161,6 +161,8 @@ Each task in `detailed_report` is keyed by task ID and contains:
 | `actual` | string\|null | Raw model response. `null` if the agent did not respond. |
 | `is_correct` | boolean | Whether the task passed verification. Always `false` for skipped tasks. |
 | `is_skipped` | boolean | Whether the task was excluded from metrics due to an infrastructure failure. Always present. |
+| `outcome` | string | Run outcome: `"success"` (agent run completed; graded or verified), `"error"` (infrastructure/agent failure), or `"unsupported"` (model capability limitation). Always present. |
+| `reason` | string\|null | Raw agent or infrastructure failure string (e.g. `agent_error: ...`, `timeout`). `null` for successful runs. Always present. |
 | `skip_reason` | string\|null | Machine-readable reason for skipping. `null` for non-skipped tasks. Always present. |
 | `reasoning` | string\|null | Judge or verification explanation. `null` for skipped tasks. |
 | `operational` | object | Operational metrics bucket for this task (see below) |
@@ -320,7 +322,7 @@ When `is_skipped` is `true`, `skip_reason` contains one of these values:
 
 | Value | Description |
 |-------|-------------|
-| `no_response` | The agent did not produce a response. This covers convergence failures and API timeouts after all retries. Note: an agent run that *completes* without emitting final text is not skipped — it is verified with an empty answer (see "Empty answers" below). |
+| `no_response` | The agent aborted with a convergence failure (`ConvergenceError`). No built-in agent currently raises this; the value is reserved. API timeouts after retries surface as `agent_error` instead, and Vivarium wall-clock timeouts as `timeout`. Note: an agent run that *completes* without emitting final text is not skipped — it is verified with an empty answer (see "Empty answers" below). |
 | `agent_error` | The agent raised an unexpected exception during execution. |
 | `unsupported_attachment` | Produced by MCP agents, which currently reject any task carrying attachments (image support pending MCP SDK). API agents instead run the task without the unsupported part. |
 | `missing_attachment` | The attachment file referenced by the task could not be found in the task files directories. Fails before the agent runs, for both API and MCP agents. |
