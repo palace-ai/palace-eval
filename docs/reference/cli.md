@@ -139,6 +139,7 @@ palace run NAME -m MODEL [options]
 | `-u, --url` | From config | API endpoint URL |
 | `-k, --token` | From config | API key |
 | `-l, --limit` | All | Maximum tasks to run |
+| `--offset` | 0 | Number of tasks to skip from the beginning; combine with `-l` for ranges (e.g. `--offset 80 -l 5` for tasks 80-84) |
 | `-c, --concurrency` | 25 | Parallel tasks |
 | `-o, --output` | `~/.cache/palace/results/` | Output directory |
 | `--name` | `eval` | Run name for output file |

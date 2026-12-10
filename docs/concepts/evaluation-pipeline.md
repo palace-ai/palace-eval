@@ -65,10 +65,10 @@ And consider the following label(s)...
 
 **Criteria Evaluation:**
 ```
-Generate a detailed report based on the following prompt:
-
 {objective}
 ```
+
+The objective is passed directly — criteria are scored post-hoc, not embedded in the prompt.
 
 **Instruction Following:**
 ```
@@ -207,7 +207,8 @@ PALACE supports evaluating vision-language models on tasks with image attachment
 |------|------------|----------|
 | Text | `.txt`, `.md`, `.json`, etc. | Prepended to prompt |
 | Image | `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp` | Sent via Vision API |
-| Other | `.mp4`, `.pdf`, etc. | Skipped with warning |
+| Audio | `.mp3`, `.wav`, `.ogg`, `.flac` | Sent as an audio content part (degraded to a text placeholder by Anthropic-based models) |
+| Other | `.mp4`, `.pdf`, etc. | Silently ignored for API agents (the task runs without the part); MCP agents skip the task with `unsupported_attachment` |
 
 ### Multi-Image Tasks
 
@@ -231,7 +232,12 @@ This ensures compatibility with API payload limits while preserving image qualit
 
 ### Unsupported Attachments
 
-Tasks with unsupported attachment types (video, audio, PDFs, etc.) are automatically skipped with a warning. The evaluation continues with remaining tasks.
+What happens with unsupported attachment types depends on the agent type:
+
+- **API agents** run the task without the unsupported part.
+- **MCP agents** skip the task with `unsupported_attachment`.
+
+Missing attachment files fail with `missing_attachment` before the agent runs. The evaluation continues with remaining tasks.
 
 ### Model Requirements
 
@@ -283,7 +289,7 @@ Non-vision models will fail on image tasks.
 
 - **QA**: Fixed format ("Provide the direct answer..."). Can be overridden via [I/O adapters](../howto/model-adapters.md).
 - **Classification**: Controlled by `labels` configuration
-- **Criteria Evaluation**: Fixed format ("Generate a detailed report..."). Can be overridden via [I/O adapters](../howto/model-adapters.md).
+- **Criteria Evaluation**: Passes objective directly (no wrapping).
 - **Instruction Following**: Passes objective directly (no wrapping).
 
 ### Verification
@@ -320,8 +326,9 @@ Each skipped task records a machine-readable `skip_reason`:
 | Reason | Trigger |
 |--------|---------|
 | `agent_error` | Agent raised an exception (API error, timeout, etc.) |
-| `unsupported_attachment` | Task has an attachment type the model can't process |
-| `verification_error` | Judge/verification failed on a valid response |
+| `unsupported_attachment` | MCP agents reject any task that carries attachments (image support pending MCP SDK); API agents instead run the task without the unsupported part |
+| `missing_attachment` | An attachment file referenced by the task could not be found in the task files directories — fails before the agent runs, for both API and MCP agents |
+| `task_error: [bold red]Max attempts (5) exceeded. Could not parse judge output.` | Judge could not parse its own output after multiple retries — the resulting `ValueError` escapes `execute_task` during the verification step and is recorded as a task error. The recorded string contains the exception message verbatim, including the rich-markup tags (so grepping JSONL for `task_error: Max` will *not* match; grep for `[bold red]Max attempts` instead) |
 
 An agent run that **completes without emitting final text** (`answer` is `None`) is *not* an error: the run is verified with an empty answer. Answer-based task types handle this natively — Criteria Evaluation, QA, and Instruction Following short-circuit to incorrect without spending a judge call; Classification fails on the missing tags through its normal path. Environment-based (Agentic) task types verify the work performed in the execution environment (DB state, files, conversation log), so the task may still be correct. Such tasks carry `operational.final_answer: false` in their report entry for diagnostics.
 
@@ -329,8 +336,8 @@ Skipped tasks appear in the JSONL output with `is_skipped: true` and `is_correct
 
 ### API Errors
 
-- Connection failures trigger retry with exponential backoff
-- Rate limiting (429) triggers automatic retry with backoff
+- Connection failures retry with a fixed escalating wait schedule (10s, 10s, 10s, 20s, …)
+- Rate limiting (429) triggers automatic retry on the same schedule
 - After all retries exhausted, the task is skipped with `agent_error`
 - Vivarium stages (seed, task-file upload, swap, teardown) retry transient
   infrastructure failures (network errors, 429/5xx, disk-pressure 422) with a
@@ -346,7 +353,7 @@ Skipped tasks appear in the JSONL output with `is_skipped: true` and `is_correct
 ### Parsing Errors
 
 - **Classification**: If XML tags can't be parsed, task is marked incorrect (not skipped — the model responded, just badly)
-- **QA/Report Gen**: If judge output is malformed, task is skipped with `verification_error`
+- **QA/Report Gen**: If judge output is malformed after all retries, the judge raises an error and the task is recorded with `task_error: Max attempts (5) exceeded…`
 
 ### Validation Errors
 
