@@ -161,7 +161,7 @@ Each task in `detailed_report` is keyed by task ID and contains:
 | `actual` | string\|null | Raw model response. `null` if the agent did not respond. |
 | `is_correct` | boolean | Whether the task passed verification. Always `false` for skipped tasks. |
 | `is_skipped` | boolean | Whether the task was excluded from metrics due to an infrastructure failure. Always present. |
-| `outcome` | string | Run outcome: `"success"` (agent run completed; graded or verified), `"error"` (infrastructure/agent failure), or `"unsupported"` (model capability limitation). Always present. |
+| `outcome` | string | Task outcome: `"correct"` or `"incorrect"` for graded runs, `"error"` (infrastructure/agent failure) or `"unsupported"` (model capability limitation) for skipped runs. Always present. |
 | `reason` | string\|null | Raw agent or infrastructure failure string (e.g. `agent_error: ...`, `timeout`). `null` for successful runs. Always present. |
 | `skip_reason` | string\|null | Machine-readable reason for skipping. `null` for non-skipped tasks. Always present. |
 | `reasoning` | string\|null | Judge or verification explanation. `null` for skipped tasks. |
