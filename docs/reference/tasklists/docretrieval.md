@@ -168,8 +168,10 @@ palace run DocRetrieval-ai -m gpt-4o -l 20
 
 - **Accuracy**: Percentage of questions answered correctly
 
-PALACE reports a single `accuracy` figure for this tasklist; it does not
-compute per-difficulty breakdowns or retrieval-specific metrics.
+`accuracy` is the only score PALACE computes for this tasklist (the report
+also contains per-task outcomes and operational metrics, but no
+quality scores); it does not compute per-difficulty breakdowns or
+retrieval-specific metrics.
 
 ### What to Look For
 
