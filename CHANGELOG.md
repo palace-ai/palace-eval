@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **LLM judge in agentic `verify()`**: a tasklist's `verify.py` can declare a
+  `judge` keyword (or `**kwargs`) in its signature and receive a `VerifyJudge`
+  handle — `verify(expected_outcome, answer, ctx, judge=...)`. The signature
+  is the single contract: naming the parameter is the opt-in; there is no
+  `info.json` declaration. PALACE builds the judge from the same
+  configuration QA and Criteria Evaluation use (`judge_model`/`judge_url`
+  config, `JUDGE_MODEL`/`JUDGE_API_URL` env vars). `Judge.judge()` gains a
+  per-call `output_keywords` override so one judge instance can serve callers
+  with different response schemas, and skips empty system messages. The judge
+  is constructed outside the infra-error classification boundary, so a
+  misconfigured judge raises `JudgeConfigurationError` (fatal) instead of
+  grading the model incorrect. Judge usage is preflight-checked before
+  dispatch, detected from the loaded verify signatures, so judge-declaring
+  tasklists fail fast when the judge model is not configured. Token/timing
+  stats flow through the existing `metrics["judge"]` channel into the run's
+  judge aggregation.
+
 ### Changed
 
 - **Removed the per-machine `idle` key from `environment/spec.json`**: the

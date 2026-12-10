@@ -502,6 +502,15 @@ class Evaluation:
                 task._verify_fn = verify_fns[env_path_str]  # type: ignore[attr-defined]
                 task._tasklist_path = tasklist_path  # type: ignore[attr-defined]
 
+            # All verify functions reachable in this tasklist (shared one
+            # included even when no task references it, so the preflight sees
+            # judge usage in tasklists with zero loaded tasks).
+            loaded_verify_fns = list(verify_fns.values())
+            if shared_verify_fn is not None and shared_verify_fn not in loaded_verify_fns:
+                loaded_verify_fns.append(shared_verify_fn)
+        else:
+            loaded_verify_fns = []
+
         # Slice tasks by offset and limit
         if self.task_offset > 0:
             tasks = tasks[self.task_offset :]
@@ -536,6 +545,22 @@ class Evaluation:
             judge_model = (judge_config.model if judge_config else None) or get_judge_model()
             judge_url = (judge_config.url if judge_config else None) or get_judge_url()
             validate_judge_config(judge_model, judge_url)
+
+        # Agentic tasklists: verify.py may request a judge by accepting a
+        # `judge` keyword (or **kwargs) in its signature. The signature is the
+        # single contract — verify.py is imported at load time, so detection
+        # is static and cannot be missed at run time. Same fail-fast contract
+        # as above: judge-declaring tasklists fail before dispatch when the
+        # judge model is unconfigured. The shared environment/verify.py is
+        # checked even when no task references it.
+        if tasklist_info["task_type"] == "Agentic":
+            if any(AgenticTask._verify_fn_wants_judge(fn) for fn in loaded_verify_fns):
+                from palace.judge import validate_judge_config
+
+                judge_config = self.judge_config
+                judge_model = (judge_config.model if judge_config else None) or get_judge_model()
+                judge_url = (judge_config.url if judge_config else None) or get_judge_url()
+                validate_judge_config(judge_model, judge_url)
 
         task_results = await dispatch_tasks(
             tasks=tasks,

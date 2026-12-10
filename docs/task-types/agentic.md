@@ -221,6 +221,39 @@ async def verify(expected: dict, answer: str, env) -> bool | dict:
         return {"is_correct": False, "reasoning": f"File not found: {e}"}
 ```
 
+#### LLM Judge in verify
+
+A verify function that needs semantic assessment of free-form content (e.g.
+security-scenario answers) declares a `judge` keyword in its signature and
+receives a `VerifyJudge` handle — a minimal interface exposing exactly one
+capability, `judge()`:
+
+```python
+async def verify(expected: dict, answer: str, container, judge=None) -> dict:
+    result, stats = await judge.judge(
+        f"Assess this answer against the criterion.\nANSWER: {answer}",
+        output_keywords=["reasoning", "judgement"],
+    )
+    return {
+        "is_correct": result["judgement"] == "Correct",
+        "reasoning": result["reasoning"],
+        "metrics": {"judge": stats},  # token/timing accounting
+    }
+```
+
+The judge is built by PALACE from the same configuration QA/Criteria
+Evaluation use (`judge_model`/`judge_url` config or `JUDGE_MODEL`/
+`JUDGE_API_URL` env vars). Its construction happens before the
+infrastructure-error classification boundary, so a misconfigured judge
+aborts the run (`JudgeConfigurationError`) instead of grading the model
+incorrect. Tasklists are preflight-checked before dispatch: judge usage
+fails fast when the judge model is not configured.
+
+The verify signature is the single contract: naming a `judge` parameter (or
+accepting `**kwargs`) is the opt-in, detected statically when verify.py is
+imported at load time. Tasklists whose verify functions take three
+arguments are called exactly as before.
+
 ## Verification Return Values
 
 `verify.py` can return:
