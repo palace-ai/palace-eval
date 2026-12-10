@@ -102,7 +102,7 @@ For CI/Docker, use environment variables instead. Run `palace config env` to see
 | Long Context | BABILong (4k-128k), LongBench v2 |
 | Multimodal | MMMU, MMMU Pro |
 | Instruction Following | IFEval |
-| Agentic | GAIA, AssistantBench |
+| Tool-use QA (LLM-judged) | GAIA, AssistantBench |
 
 ```bash
 palace list                    # see all available
@@ -138,7 +138,7 @@ Works with any OpenAI-compatible endpoint: OpenAI, Anthropic, Azure, Mistral, lo
 
 ## Agentic evaluation
 
-For benchmarks where the model uses tools (GAIA, AssistantBench, etc.), you need [Vivarium](https://code.europa.eu/palace/vivarium), a sandboxed Docker runtime for agents.
+For benchmarks where the model runs as an agent in a sandboxed environment (SWE-bench-style tasklists, τ-bench, CyBench), you need [Vivarium](https://code.europa.eu/palace/vivarium), a sandboxed Docker runtime for agents. QA benchmarks such as GAIA and AssistantBench — which may involve tool-style questions but are verified with an LLM judge — do *not* require Vivarium; they are available via `palace download` and are also distributed on HuggingFace.
 
 ```bash
 pip install vivarium-ai

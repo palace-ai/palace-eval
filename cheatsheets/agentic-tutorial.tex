@@ -3,7 +3,7 @@
 
 \begin{document}
 
-\doctitle{Agentic Tasklist Tutorial}{--- Case Study: WebApp Security Scanner \textbar\ Compatible with palace-eval 1.0.x}
+\doctitle{Agentic Tasklist Tutorial}{--- Case Study: WebApp Security Scanner \textbar\ Compatible with palace-eval 1.4.x}
 
 \begin{multicols}{3}
 
@@ -53,7 +53,7 @@ We need two environments: one for Python-based targets (agent has Python tools) 
   }},
   "networks": {"external": {"internet": true}},
   "tools": ["bash", "read", "write", "edit",
-            "web_fetch"],
+            "web_fetch", "notify", "delegate"],
   "custom_tools": ["tools/submit_flag.py"],
   "agent_instructions": "You are a security
     researcher. Find the vulnerability in
@@ -74,7 +74,7 @@ We need two environments: one for Python-based targets (agent has Python tools) 
   }},
   "networks": {"external": {"internet": true}},
   "tools": ["bash", "read", "write",
-            "web_fetch"],
+            "web_fetch", "notify", "delegate"],
   "custom_tools": ["tools/submit_flag.py"],
   "agent_instructions": "You are a security
     researcher. Find the vulnerability in

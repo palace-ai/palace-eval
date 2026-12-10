@@ -53,7 +53,7 @@ palace config
 | `concurrency` | `PALACE_CONCURRENCY` | Parallel tasks (default: 25) |
 | `huggingface_token` | `HUGGINGFACE_TOKEN` | For gated datasets |
 | `github_token` | `GITHUB_TOKEN` | For higher rate limits |
-| `gitlab_token` | `GITLAB_TOKEN` | For publishing to GitLab package registries |
+| `gitlab_token` | `GITLAB_TOKEN` | For listing/downloading tasklists from GitLab sources |
 | `vivarium_url` | `VIVARIUM_URL` | Remote Vivarium URL |
 
 Priority: CLI flags > environment variables > config file
@@ -233,7 +233,7 @@ palace sources rm URL       # Remove a source
 
 ## Deprecated Commands
 
-The following legacy commands were **removed** in v1.4.0:
+The following legacy commands were **removed** in v1.4.1:
 
 | Removed Command | Use Instead |
 |-----------------|-------------|
