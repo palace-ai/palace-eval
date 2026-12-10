@@ -228,6 +228,8 @@ Runtime config lives in \mono{environment/spec.json} (info.json carries evaluati
 }
 \end{lstlisting}
 
+\mono{machines} --- maps machine names to Docker specs. The agent runs on \mono{agent} by default (rename via \mono{agent\_machine}).
+
 \mono{image} --- Docker image (public, or \mono{./Dockerfile} to build from \mono{environment/}).
 
 \mono{tools} --- built-in tools: \note{bash, read, write, edit, grep, glob, ls, web\_fetch, web\_search, notify, delegate}. Set \mono{[]} for custom-tools-only.
@@ -286,7 +288,7 @@ async def verify(expected_outcome, agent_answer, container):
 
 \sectionheader{AGENTIC --- CUSTOM TOOLS}
 
-Place one tool per file in \mono{environment/tools/}. Each file must export:
+Place one tool per file in \mono{environment/<name>/tools/} --- only the environment subdirectory is archived, so a tool at the \mono{environment/} root is missing at run time (single-env tasklists with \mono{environment/spec.json} may use \mono{environment/tools/}). Each file must export:
 
 \mono{TOOL} --- a dict with OpenAI function-calling schema: \mono{name} (tool name the agent calls), \mono{description} (shown to agent), \mono{parameters} (JSON Schema for arguments).
 
@@ -358,7 +360,7 @@ The agent's machine must be attached to a network that reaches the service (e.g.
 
 \bull All \mono{id} values must be unique across the entire tasklist
 
-\bull Agentic runtime config lives in \mono{environment/spec.json} --- \mono{info.json} carries evaluation metadata only
+\bull Agentic runtime config lives in \mono{environment/spec.json} --- \mono{info.json} carries evaluation metadata only; with no environment defined, vivarium falls back to its built-in default spec
 
 \bull \mono{seed.py}, \mono{verify.py}, and tool \mono{execute()} must be \textbf{async def}
 

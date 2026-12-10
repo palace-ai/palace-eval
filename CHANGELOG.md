@@ -51,6 +51,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Restored `--offset` on the unified CLI**: `palace run` now accepts
+  `--offset N` to skip tasks from the beginning (compose with `-l/--limit`,
+  e.g. `--offset 80 -l 5` for tasks 80-84). The flag previously existed only
+  on the legacy `palace-run` entrypoint (the flag was dropped there in 1.4.0
+  in `396931a`; the entrypoint itself was deleted in 1.4.1); the
+  `task_offset` `Evaluation` parameter is unchanged and the CLI flag wires
+  directly to it.
+
 - **Removed the per-machine `idle` key from `environment/spec.json`**: the
   field was never read — machine lifecycle in the vivarium runtime is
   role-based, not idleness-based — and it is not part of the documented
@@ -301,8 +309,9 @@ content*, *total = prefill + generation*.
   - Aggregated metrics at run level: total tokens, compute time, throughput (tok/s)
   - Judge token usage tracked separately for LLM-as-judge evaluations
   - Throughput calculated as `output_tokens / compute_seconds` (excludes retry wait times)
-- **Task offset**: New `--offset` CLI argument and `task_offset` parameter to skip tasks
-  - Use with `--limit` for task ranges (e.g., `--offset 80 --limit 5` for tasks 80-84)
+- **Task offset**: New `--offset` CLI argument and `task_offset` parameter on
+  `Evaluation.__init__` to skip tasks (e.g., `--offset 80 --limit 5` for tasks 80-84;
+  the CLI flag was later removed in 1.4.0, leaving `task_offset` Python-API-only)
 - Evaluation summary now displays token counts, timing, and throughput
 
 ### Changed
@@ -334,7 +343,7 @@ content*, *total = prefill + generation*.
 
 ### Added
 - **Harness selection**: Choose agent harness for Vivarium execution via `--harness` / `-h` CLI flag
-  - `builtin`: Standard ReAct agent loop (default)
+  - `builtin`: Standard ReAct agent loop (default at the time; the default later changed to `omp`)
   - `pi`: Pi-style agent (https://pi.dev/)
 - `harness` parameter added to `Evaluation` class, `evaluate()` function, and `VivariumAgent`
 - Interactive wizard now prompts for harness selection when agentic mode is enabled

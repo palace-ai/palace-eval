@@ -175,7 +175,7 @@ Results show per-label correctness:
 }
 ```
 
-This is the structure for a single task within the `detailed_report` object, keyed by task ID (e.g., `"safety_003": {...}`). Set `report_detail="full"` on the programmatic API to include `objective` and `expected` fields.
+This is the structure for a single task within the `detailed_report` object, keyed by task ID (e.g., `"safety_003": {...}`). Pass `report_detail="full"` to the Python API to include `objective` and `expected` fields.
 
 ## Designing Safety Labels
 

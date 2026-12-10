@@ -39,7 +39,7 @@ for task in tasks:
     results.append(result)
 ```
 
-Tasks are dispatched with bounded concurrency (default 25, configurable with `--concurrency`). The `--limit` option can restrict how many tasks are evaluated.
+Tasks are processed concurrently (up to 25 by default). Use `--concurrency` / `-c` (or the `PALACE_CONCURRENCY` environment variable) to control the number of parallel tasks, and `--limit` to restrict how many tasks are evaluated.
 
 ### 3. Prompt Adaptation
 
@@ -105,7 +105,7 @@ Request:
   }
 ```
 
-Multiple images are supported. Each image attachment is encoded as a separate `image_url` content part.
+Multiple images are supported per task. Each image attachment is encoded as a separate `image_url` content part.
 
 Images are automatically:
 - Resized to max 1024px dimension (to avoid payload limits)

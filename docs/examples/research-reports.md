@@ -197,7 +197,7 @@ Results include detailed scoring. Each task in `detailed_report` is keyed by tas
 }
 ```
 
-This is the structure for a single task within the `detailed_report` object, keyed by task ID (e.g., `"report_001": {...}`). Set `report_detail="full"` on the programmatic API to include `objective` and `expected` fields.
+This is the structure for a single task within the `detailed_report` object, keyed by task ID (e.g., `"report_001": {...}`). Pass `report_detail="full"` to the Python API to include `objective` and `expected` fields.
 
 ### Interpreting Scores
 

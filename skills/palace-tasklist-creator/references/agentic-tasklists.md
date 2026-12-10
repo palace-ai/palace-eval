@@ -214,7 +214,7 @@ async def verify(expected_outcome, answer, env):
 
 ## Custom Tools
 
-Each custom tool is a single Python file in `environment/tools/`.
+Each custom tool is a single Python file in `environment/<name>/tools/`. The tool must live inside the environment subdirectory that references it: only that subdirectory is archived and uploaded, so a tool at the `environment/` root never reaches the container. (Exception: single-environment tasklists whose `spec.json` sits directly in `environment/` may keep tools in `environment/tools/`.)
 
 ### File Structure
 

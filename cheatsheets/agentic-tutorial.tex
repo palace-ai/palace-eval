@@ -18,9 +18,8 @@ We'll build a benchmark that tests whether an LLM agent can find security vulner
 \begin{lstlisting}
 mkdir -p ~/.cache/palace/tasklists/WebSecBench
 cd ~/.cache/palace/tasklists/WebSecBench
-mkdir -p environment/tools
-mkdir -p environment/python-target
-mkdir -p environment/node-target
+mkdir -p environment/python-target/tools
+mkdir -p environment/node-target/tools
 \end{lstlisting}
 
 \sectionheader{STEP 2: WRITE INFO.JSON AND ENVIRONMENT SPECS}
@@ -220,7 +219,7 @@ async def verify(expected_outcome, agent_answer,
 The \mono{submit\_flag} tool gives the agent a way to submit its answer. It writes the flag to a file that \mono{verify.py} checks later.
 
 \begin{lstlisting}
-# environment/tools/submit_flag.py
+# environment/python-target/tools/submit_flag.py
 
 TOOL = {
     "name": "submit_flag",
@@ -255,6 +254,8 @@ async def execute(args, context):
 \end{lstlisting}
 
 \important{Why a tool instead of just reading \mono{agent\_answer}?} In agentic benchmarks, the agent's final text response is often empty or irrelevant --- the actual work happens via tool calls and file writes inside the container. A submission tool makes the intent explicit and gives the agent clear feedback.
+
+\important{Multi-environment note:} the custom tool must be copied into \emph{each} environment subdirectory that references it (\mono{environment/python-target/tools/submit\_flag.py} \emph{and} \mono{environment/node-target/tools/submit\_flag.py}). Only the environment subdirectory itself is archived and uploaded, so a tool at the \mono{environment/} root would be missing at run time.
 
 \sectionheader{STEP 7: COMPANION IMAGES}
 
@@ -310,12 +311,14 @@ WebSecBench/
 +-- environment/
     +-- python-target/
     |   +-- spec.json
+    |   +-- tools/
+    |       +-- submit_flag.py
     +-- node-target/
     |   +-- spec.json
+    |   +-- tools/
+    |       +-- submit_flag.py
     +-- seed.py
     +-- verify.py
-    +-- tools/
-        +-- submit_flag.py
 \end{lstlisting}
 
 \note{No Dockerfile needed --- we use public images (\mono{python:3.11-slim}, \mono{node:20-slim}). Companion images are built separately and referenced by tag.}

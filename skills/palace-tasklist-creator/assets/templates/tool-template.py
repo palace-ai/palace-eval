@@ -1,6 +1,7 @@
 """Custom tool template — one tool per file.
 
-Place in environment/tools/ and register in environment/spec.json:
+Place in environment/<name>/tools/ (the env subdirectory that references it;
+only that subdirectory is archived) and register in environment/spec.json:
   "custom_tools": ["tools/my_tool.py"]
 """
 

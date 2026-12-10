@@ -220,7 +220,7 @@ Multimodal multi-discipline understanding — 900 tasks across 30 academic subje
 - **Source**: [MMMU/MMMU](https://huggingface.co/datasets/MMMU/MMMU)
 - **Configs**: 30 subjects (Accounting, Agriculture, Architecture, etc.)
 - **Split**: validation
-- **Attachments**: Up to 7 images per task (multi-image)
+- **Attachments**: Up to 7 images per task as shipped in the dataset (multi-image); PALACE sends all of them in a single request, it does not impose its own cap
 - **Verification**: Exact match (Classification with dynamic classes)
 - **Requirements**: Vision-capable model
 
@@ -231,7 +231,7 @@ Harder version of MMMU with more answer options.
 - **Source**: [MMMU/MMMU_Pro](https://huggingface.co/datasets/MMMU/MMMU_Pro)
 - **Config**: standard (4 options)
 - **Split**: test
-- **Attachments**: Up to 7 images per task (multi-image)
+- **Attachments**: Up to 7 images per task as shipped in the dataset (multi-image); PALACE sends all of them in a single request, it does not impose its own cap
 - **Verification**: Exact match (Classification with dynamic classes)
 - **Requirements**: Vision-capable model
 
