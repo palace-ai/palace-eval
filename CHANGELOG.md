@@ -53,8 +53,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (steps/tool_calls/input_tokens/output_tokens/compute_seconds), matching
   the documented "token/step metrics preserved" contract in
   `docs/task-types/agentic.md` — previously the return was bare, so a
-  3-hour timeout discarded all per-run accounting. When the poll loop never
-  obtained a successful `get_run` response, the result still has no metrics.
+  3-hour timeout discarded all per-run accounting. When the deadline has
+  already elapsed before any poll succeeds (in practice only reachable
+  before the first poll; sustained poll failures instead abort with
+  `reason="vivarium_unreachable"`), the result still has no metrics.
 - `docs/howto/debug-evaluations.md` showed `objective`/`expected` in the
   example `detailed_report` entry without noting they require
   `report_detail="full"`; the default-detail field set is now stated

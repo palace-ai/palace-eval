@@ -30,7 +30,8 @@ The `reasoning` field explains why the judge marked it incorrect.
 
 With the default `report_detail`, the entry contains only `actual`,
 `is_correct`, `outcome`, `is_skipped`, `skip_reason`, `reason`, `reasoning`,
-and `operational`; `objective`/`expected` appear only with
+and `operational`; it may also include a `metrics` object when the task's
+verification reports one. `objective`/`expected` appear only with
 `report_detail="full"`.
 
 ### QA Judge Issues

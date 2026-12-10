@@ -127,11 +127,19 @@ class TestTimeoutMetricsPreserved:
         assert polls["n"] == 1
 
     @pytest.mark.asyncio
-    async def test_timeout_without_successful_poll_has_no_metrics(self, monkeypatch):
+    async def test_timeout_before_any_successful_poll_has_no_metrics(self, monkeypatch):
+        """Deadline elapsed before the first poll: no data observed, no metrics.
+
+        Defensive-only path in production: sustained poll failures abort with
+        reason="vivarium_unreachable" (consecutive_failures > 15) long before
+        the deadline, so the graceful-timeout branch sees data=None only when
+        the deadline has already elapsed before the first poll.
+        """
         agent = self._make_agent()
         calls = {"time": 0}
 
         def fake_time():
+            # call 1: deadline = 0 + 10830; call 2: enter loop; call 3: past deadline
             calls["time"] += 1
             return 0.0 if calls["time"] <= 2 else 99999.0
 
@@ -146,10 +154,53 @@ class TestTimeoutMetricsPreserved:
         async def failing_get_run(run_id):
             raise httpx.ConnectError("")
 
-        monkeypatch.setattr(agent, "_client", SimpleNamespace(run=fake_run, get_run=failing_get_run))
+        polls = {"n": 0}
+
+        async def counting_failing_get_run(run_id):
+            polls["n"] += 1
+            raise httpx.ConnectError("")
+
+        monkeypatch.setattr(agent, "_client", SimpleNamespace(run=fake_run, get_run=counting_failing_get_run))
 
         result = await agent.run(prompt="p", task_id="t1")
 
         assert result.outcome == "error"
         assert result.reason == "timeout"
+        assert result.metrics is None
+        # One poll attempt happens before the deadline check fails; the
+        # ConnectError is transient so the result is timeout, not unreachable.
+        assert polls["n"] == 1
+
+    @pytest.mark.asyncio
+    async def test_sustained_poll_failures_abort_as_unreachable(self, monkeypatch):
+        """More than 15 consecutive failed polls abort before the deadline.
+
+        Production behaviour for sustained transient poll failures is
+        reason="vivarium_unreachable", not the graceful-timeout branch.
+        """
+        agent = self._make_agent()
+        calls = {"time": 0}
+
+        def fake_time():
+            calls["time"] += 1
+            return 0.0  # deadline never elapses
+
+        async def fake_run(*args, **kwargs):
+            return SimpleNamespace(id="run-1")
+
+        async def fake_sleep(_):
+            pass
+
+        monkeypatch.setattr(asyncio, "get_event_loop", lambda: SimpleNamespace(time=fake_time))
+        monkeypatch.setattr(asyncio, "sleep", fake_sleep)
+
+        async def failing_get_run(run_id):
+            raise httpx.ConnectError("")
+
+        monkeypatch.setattr(agent, "_client", SimpleNamespace(run=fake_run, get_run=failing_get_run))
+
+        result = await agent.run(prompt="p", task_id="t1")
+
+        assert result.outcome == "error"
+        assert result.reason == "vivarium_unreachable"
         assert result.metrics is None
