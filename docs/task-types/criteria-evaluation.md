@@ -171,7 +171,6 @@ Absolute mode evaluates responses against a rubric without a reference document.
 | `accuracy` | Fraction of tasks with score ≥ 0.5 |
 | `avg_normalized_score` | Average score across all tasks |
 | `per_dimension_avg` | Average satisfaction rate per dimension |
-| `per_criteria_avg` | Average satisfaction rate per criterion |
 
 ### Example Output
 
