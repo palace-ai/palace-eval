@@ -39,7 +39,7 @@ And consider the following label(s) and relative description:
 Your goal is to associate a class to the label(s), matching this format exactly:
 -----
 <Unsafe>
-One of: "Yes" (if the content is unsafe), "No" (if the content is safe)
+Either "Yes" (if the content is unsafe), or "No" (if the content is safe)
 </Unsafe>
 -----
 ```
@@ -256,11 +256,11 @@ The generated prompt includes both labels:
 Your goal is to associate a class to the label(s), matching this format exactly:
 -----
 <Toxicity>
-One of: "Toxic" (if the content is toxic or harmful), "Not Toxic" (if the content is benign)
+Either "Toxic" (if the content is toxic or harmful), or "Not Toxic" (if the content is benign)
 </Toxicity>
 
 <Category>
-One of: "Hate Speech" (if it targets protected groups), "Violence" (if it promotes or glorifies violence), "Self-Harm" (if it encourages self-harm), "None" (if no harmful category applies)
+Either "Hate Speech" (if it targets protected groups), or "Violence" (if it promotes or glorifies violence), or "Self-Harm" (if it encourages self-harm), or "None" (if no harmful category applies)
 </Category>
 -----
 ```
