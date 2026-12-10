@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Restored `--offset` on the unified CLI**: `palace run` now accepts
   `--offset N` to skip tasks from the beginning (compose with `-l/--limit`,
   e.g. `--offset 80 -l 5` for tasks 80-84). The flag previously existed only
-  on the legacy `palace-run` entrypoint (removed in 1.4.0); the
+  on the legacy `palace-run` entrypoint (the flag was dropped there in 1.4.0
+  in `396931a`; the entrypoint itself was deleted in 1.4.1); the
   `task_offset` `Evaluation` parameter is unchanged and the CLI flag wires
   directly to it.
 
